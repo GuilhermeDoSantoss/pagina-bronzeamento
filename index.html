@@ -153,57 +153,66 @@
       gap: 0;
     }
 
-    /* sun / glow icon */
-    .pl-sun {
-      width: 64px; height: 64px;
-      margin-bottom: 28px;
+    /* reclining mermaid icon */
+    .pl-mermaid {
+      width: 168px; height: 83px;
+      margin-bottom: 18px;
       position: relative;
+      opacity: 0;
+      animation: plFadeUp .6s .05s ease forwards;
     }
-    .pl-sun-core {
-      position: absolute; inset: 12px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #f5c842 0%, #c9a050 60%, #a07030 100%);
-      box-shadow:
-        0 0 20px rgba(249,200,66,.5),
-        0 0 40px rgba(201,160,110,.3);
-      animation: sunPulse 2.4s ease-in-out infinite;
+    .pl-mermaid-swim {
+      width: 100%; height: 100%;
+      display: block;
+      animation: mermaidBob 3.6s ease-in-out infinite, mermaidGlow 3.6s ease-in-out infinite;
     }
-    @keyframes sunPulse {
-      0%,100% { transform:scale(1);   box-shadow: 0 0 20px rgba(249,200,66,.5), 0 0 40px rgba(201,160,110,.3); }
-      50%     { transform:scale(1.1); box-shadow: 0 0 32px rgba(249,200,66,.7), 0 0 60px rgba(201,160,110,.45); }
+    @keyframes mermaidBob {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
     }
-    /* sun rays */
-    .pl-sun-rays {
-      position: absolute; inset: 0;
-      animation: sunSpin 8s linear infinite;
+    @keyframes mermaidGlow {
+      0%,100% { filter: drop-shadow(0 6px 14px rgba(196,115,126,.22)) drop-shadow(0 0 16px rgba(201,160,80,.22)); }
+      50%     { filter: drop-shadow(0 6px 16px rgba(196,115,126,.30)) drop-shadow(0 0 26px rgba(201,160,80,.38)); }
     }
-    .pl-sun-rays::before, .pl-sun-rays::after {
-      content: '';
-      position: absolute;
-      background: linear-gradient(180deg, rgba(245,200,66,.7), transparent);
-      border-radius: 4px;
-      left: 50%; top: 0;
-      transform-origin: bottom center;
+    /* tail swims in a chain: base moves a little, the fin (nested inside)
+       adds extra swing on top with a slight delay — this is what creates
+       the "wave" lag from hip to fin-tip instead of a single rigid pivot */
+    .pl-tail-base {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+      animation: tailBaseSwing 3.6s ease-in-out infinite;
     }
-    /* 8 rays via multiple elements */
-    .pl-ray {
-      position: absolute;
-      width: 3px;
-      height: 22px;
-      background: linear-gradient(180deg, rgba(245,200,66,.75), transparent);
-      border-radius: 4px;
-      left: 50%; top: -4px;
-      transform-origin: 50% calc(100% + 8px);
+    .pl-tail-fin-wrap {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+      animation: tailFinSwing 3.6s ease-in-out infinite;
+      animation-delay: .16s;
     }
-    .pl-ray:nth-child(1)  { transform: rotate(0deg); }
-    .pl-ray:nth-child(2)  { transform: rotate(45deg); }
-    .pl-ray:nth-child(3)  { transform: rotate(90deg); }
-    .pl-ray:nth-child(4)  { transform: rotate(135deg); }
-    .pl-ray:nth-child(5)  { transform: rotate(180deg); }
-    .pl-ray:nth-child(6)  { transform: rotate(225deg); }
-    .pl-ray:nth-child(7)  { transform: rotate(270deg); }
-    .pl-ray:nth-child(8)  { transform: rotate(315deg); }
-    @keyframes sunSpin { to { transform: rotate(360deg); } }
+    @keyframes tailBaseSwing {
+      0%   { transform: rotate(-6deg); }
+      25%  { transform: rotate(3deg); }
+      50%  { transform: rotate(7deg); }
+      75%  { transform: rotate(-2deg); }
+      100% { transform: rotate(-6deg); }
+    }
+    @keyframes tailFinSwing {
+      0%   { transform: rotate(-11deg); }
+      25%  { transform: rotate(7deg); }
+      50%  { transform: rotate(14deg); }
+      75%  { transform: rotate(-4deg); }
+      100% { transform: rotate(-11deg); }
+    }
+    .pl-mermaid-ripple {
+      position: absolute; left: 50%; bottom: -4px;
+      transform: translateX(-50%);
+      width: 76px; height: 10px;
+      opacity: .5;
+      animation: rippleFade 3.6s ease-in-out infinite;
+    }
+    @keyframes rippleFade {
+      0%,100% { opacity: .22; transform: translateX(-50%) scaleX(.85); }
+      50%      { opacity: .5;  transform: translateX(-50%) scaleX(1.08); }
+    }
 
     /* top ornament */
     .pl-orn {
@@ -1155,15 +1164,86 @@
     <!-- main content -->
     <div class="pl-content">
 
-      <!-- animated sun -->
-      <div class="pl-sun" style="opacity:0;animation:plFadeUp .6s .05s ease forwards">
-        <div class="pl-sun-rays">
-          <div class="pl-ray"></div><div class="pl-ray"></div>
-          <div class="pl-ray"></div><div class="pl-ray"></div>
-          <div class="pl-ray"></div><div class="pl-ray"></div>
-          <div class="pl-ray"></div><div class="pl-ray"></div>
-        </div>
-        <div class="pl-sun-core"></div>
+      <!-- animated reclining mermaid — body, hip and tail are ONE
+           continuous silhouette (cut only at exact path vertices, so the
+           seams between the static body and the animated tail pieces are
+           invisible). Pose follows the reference: body horizontal, tail
+           curving downward into one large, open, asymmetric fin ===== -->
+      <div class="pl-mermaid" aria-hidden="true">
+        <svg class="pl-mermaid-swim" viewBox="0 0 345 170" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mermaidGoldRose" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="345" y2="170">
+              <stop offset="0%"  stop-color="#9a7230"/>
+              <stop offset="38%" stop-color="#c9a050"/>
+              <stop offset="60%" stop-color="#edd9a3"/>
+              <stop offset="82%" stop-color="#c9a050"/>
+              <stop offset="100%" stop-color="#c4737e"/>
+            </linearGradient>
+          </defs>
+
+          <g transform="translate(30,0)">
+            <!-- ===== BODY (static): head, hair, torso, waist, hip ===== -->
+            <g class="pl-body-group">
+              <path d="M3,26 C-9,16 -21,17 -27,27" stroke="url(#mermaidGoldRose)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+              <path d="M7,23 C-3,11 -17,11 -24,21" stroke="url(#mermaidGoldRose)" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>
+              <ellipse cx="11" cy="35" rx="11" ry="12" fill="url(#mermaidGoldRose)"/>
+
+              <!-- torso — bust, waist nip, hip, flowing straight into the tail -->
+              <path fill="url(#mermaidGoldRose)" d="M8,41
+                C16,36 22,33 30,32
+                C40,31 48,35 55,42
+                C64,51 72,38 85,30
+                C98,23 112,26 125,28
+                L125,67
+                C110,68 98,66 85,63
+                C74,60 64,61 55,58
+                C46,55 38,56 30,56
+                C20,56 13,57 8,59 Z"/>
+
+              <!-- waist definition -->
+              <path d="M42,33 C50,38 55,44 58,49" stroke="rgba(255,255,255,.28)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <path d="M40,55 C48,53 54,53 59,57" stroke="rgba(255,255,255,.22)" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+              <!-- draped arm, reaching forward -->
+              <path d="M15,29 C25,35 29,45 25,55" stroke="url(#mermaidGoldRose)" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>
+            </g>
+
+            <!-- ===== TAIL (animated, swims in a chain): thick from the hip,
+                 arcing downward, into one large open fin ===== -->
+            <g class="pl-tail-base">
+              <path fill="url(#mermaidGoldRose)" d="M125,28
+                C150,30 172,38 190,50
+                C202,58 213,60 222,58
+                L222,74
+                C213,73 203,73 195,76
+                C180,80 162,76 145,70
+                C135,67 128,66 125,67 Z"/>
+              <!-- center ridge + scale accents -->
+              <path d="M129,29 C155,28 180,36 205,52" stroke="rgba(255,255,255,.28)" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <path d="M140,27 C138,34 141,40 147,45" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <path d="M175,38 C173,44 176,49 182,54" stroke="rgba(255,255,255,.16)" stroke-width="1" fill="none" stroke-linecap="round"/>
+
+              <g class="pl-tail-fin-wrap">
+                <path fill="url(#mermaidGoldRose)" d="M222,58
+                  C240,45 258,32 275,22
+                  C282,18 288,17 292,19
+                  C284,28 270,40 256,50
+                  C248,56 242,60 238,64
+                  C244,70 252,78 262,90
+                  C275,106 285,122 292,140
+                  C286,143 279,142 272,137
+                  C255,122 240,105 228,90
+                  C224,85 222,80 222,74 Z"/>
+                <!-- fin rays -->
+                <path d="M236,50 C254,40 273,28 288,20" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                <path d="M234,68 C250,80 265,98 280,118" stroke="rgba(255,255,255,.26)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                <path d="M228,80 C240,92 252,108 264,128" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none" stroke-linecap="round"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <svg class="pl-mermaid-ripple" viewBox="0 0 90 10" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,5 Q11,0 22,5 T44,5 T67,5 T90,5" stroke="#c9a050" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+        </svg>
       </div>
 
       <!-- ornament -->
@@ -1270,7 +1350,7 @@
         <div class="section-label">Sobre a Profissional</div>
         <h2 class="section-title">Cuidado e técnica<br/>em cada <em>atendimento</em></h2>
         <p class="section-body">
-          Com mais de 3 anos dedicados ao bronzeamento profissional, ofereço um serviço que une técnica apurada, higiene rigorosa e um atendimento totalmente humanizado. Cada cliente recebe atenção exclusiva — do primeiro contato ao resultado final.
+          Com mais de 3 anos dedicados ao bronzeamento profissional, ofereço um serviço que une técnica apurada, higiene rigorosa e um atendimento totalmente humanizado. Cada cliente recebe atenção exclusiva do primeiro contato ao resultado final.
         </p>
         <p class="section-body" style="margin-top:14px">
           Trabalho com produtos de alta qualidade, materiais 100% descartáveis e um ambiente climatizado e confortável, pensado para que você se sinta completamente à vontade.
