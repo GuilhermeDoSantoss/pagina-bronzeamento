@@ -2050,6 +2050,20 @@
         const c = srcSvg.cloneNode(true);
         c.classList.replace('hm-svg', 'pl-mermaid-swim');
         c.querySelectorAll('defs').forEach(d => d.remove());
+
+        /* tom de pele morena — aplicado só na sereia do loading (o hero permanece igual) */
+        const NS = 'http://www.w3.org/2000/svg';
+        const skinDefs = document.createElementNS(NS, 'defs');
+        skinDefs.innerHTML =
+          '<linearGradient id="plSkin" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#e3b793"/><stop offset=".7" stop-color="#cf9873"/><stop offset="1" stop-color="#b57b58"/>' +
+          '</linearGradient>' +
+          '<radialGradient id="plBlush"><stop offset="0" stop-color="#c4737e" stop-opacity=".5"/><stop offset="1" stop-color="#c4737e" stop-opacity="0"/></radialGradient>';
+        c.insertBefore(skinDefs, c.firstChild);
+        c.querySelectorAll('[fill="url(#hmSkin)"]').forEach(el => el.setAttribute('fill', 'url(#plSkin)'));
+        c.querySelectorAll('[fill="url(#hmBlush)"]').forEach(el => el.setAttribute('fill', 'url(#plBlush)'));
+        c.querySelectorAll('[stroke="#f8dde3"]').forEach(el => el.setAttribute('stroke', '#d3a07b'));
+        c.querySelectorAll('path[fill="#f8dde3"]').forEach(el => el.setAttribute('fill', '#d3a07b'));
         stage.appendChild(c);
       }
 
