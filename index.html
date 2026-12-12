@@ -17,11 +17,11 @@
     /* ===== CSS VARIABLES ===== */
     :root {
       /* ── Rosas ── */
-      --rose-pale:   #fdf0f3;      /* fundo rosa ultra-suave */
-      --rose-soft:   #f8dde3;      /* rosa claro delicado */
-      --rose:        #e8a8b5;      /* rosa médio — borders, icons */
-      --rose-deep:   #c4737e;      /* rosa profundo — CTAs */
-      --rose-accent: #a85662;      /* rosa escuro — hover de botão */
+      --rose-pale:   #fff0f5;      /* fundo rosa ultra-suave */
+      --rose-soft:   #fbd3e0;      /* rosa claro delicado */
+      --rose:        #ee8fb0;      /* rosa médio — borders, icons */
+      --rose-deep:   #cf3d74;      /* rosa profundo — CTAs */
+      --rose-accent: #a82a5a;      /* rosa escuro — hover de botão */
 
       /* ── Dourados ── */
       --gold-pale:   #fdf8ec;      /* fundo dourado suavíssimo */
@@ -32,13 +32,13 @@
       /* ── Neutros claros ── */
       --white:       #ffffff;
       --cream:       #fdfaf8;      /* fundo principal — bege rosado */
-      --blush:       #fdf4f6;      /* fundo seção alternada */
+      --blush:       #fff5f8;      /* fundo seção alternada */
 
       /* ── Texto ── */
       --dark:        #2c1a1f;      /* apenas seções escuras */
       --text:        #2e1f23;      /* texto principal */
       --text-mid:    #5c3d45;      /* texto médio */
-      --muted:       #9a7882;      /* texto suave */
+      --muted:       #8a6672;      /* texto suave */
 
       /* ── Marca ── */
       --green-wa:    #25D366;
@@ -46,8 +46,8 @@
       --ff-serif: 'Cormorant Garamond', Georgia, serif;
       --ff-sans:  'DM Sans', system-ui, sans-serif;
 
-      --shadow-soft: 0 4px 30px rgba(196,115,126,.10);
-      --shadow-rose: 0 8px 40px rgba(196,115,126,.22);
+      --shadow-soft: 0 4px 30px rgba(207,61,116,.10);
+      --shadow-rose: 0 8px 40px rgba(207,61,116,.22);
       --shadow-gold: 0 8px 40px rgba(201,160,80,.22);
       --radius: 16px;
       --transition: 0.35s cubic-bezier(.4,0,.2,1);
@@ -174,46 +174,6 @@
       0%,100% { filter: drop-shadow(0 6px 14px rgba(196,115,126,.22)) drop-shadow(0 0 16px rgba(201,160,80,.22)); }
       50%     { filter: drop-shadow(0 6px 16px rgba(196,115,126,.30)) drop-shadow(0 0 26px rgba(201,160,80,.38)); }
     }
-    /* tail swims in a chain: base moves a little, the fin (nested inside)
-       adds extra swing on top with a slight delay — this is what creates
-       the "wave" lag from hip to fin-tip instead of a single rigid pivot */
-    .pl-tail-base {
-      transform-box: fill-box;
-      transform-origin: 0% 50%;
-      animation: tailBaseSwing 3.6s ease-in-out infinite;
-    }
-    .pl-tail-fin-wrap {
-      transform-box: fill-box;
-      transform-origin: 0% 50%;
-      animation: tailFinSwing 3.6s ease-in-out infinite;
-      animation-delay: .16s;
-    }
-    @keyframes tailBaseSwing {
-      0%   { transform: rotate(-6deg); }
-      25%  { transform: rotate(3deg); }
-      50%  { transform: rotate(7deg); }
-      75%  { transform: rotate(-2deg); }
-      100% { transform: rotate(-6deg); }
-    }
-    @keyframes tailFinSwing {
-      0%   { transform: rotate(-11deg); }
-      25%  { transform: rotate(7deg); }
-      50%  { transform: rotate(14deg); }
-      75%  { transform: rotate(-4deg); }
-      100% { transform: rotate(-11deg); }
-    }
-    .pl-mermaid-ripple {
-      position: absolute; left: 50%; bottom: -4px;
-      transform: translateX(-50%);
-      width: 76px; height: 10px;
-      opacity: .5;
-      animation: rippleFade 3.6s ease-in-out infinite;
-    }
-    @keyframes rippleFade {
-      0%,100% { opacity: .22; transform: translateX(-50%) scaleX(.85); }
-      50%      { opacity: .5;  transform: translateX(-50%) scaleX(1.08); }
-    }
-
     /* top ornament */
     .pl-orn {
       display: flex; align-items: center; gap: 14px;
@@ -352,7 +312,7 @@
     nav.scrolled {
       background: rgba(253,250,247,.96);
       backdrop-filter: blur(14px);
-      box-shadow: 0 2px 20px rgba(196,115,126,.08);
+      box-shadow: 0 2px 20px rgba(207,61,116,.08);
       padding: 12px 24px;
     }
     .nav-brand {
@@ -390,10 +350,10 @@
     .hero-bg {
       position: absolute; inset: 0;
       background: linear-gradient(155deg,
-        #fdf3f5 0%,
-        #faeaee 25%,
-        #f7e0e6 55%,
-        #f9ecd0 80%,
+        #fff2f7 0%,
+        #fde4ee 25%,
+        #fcdfe9 55%,
+        #fbe5d2 80%,
         #fdf7ec 100%);
     }
     .hero-bg::after {
@@ -401,7 +361,7 @@
       position: absolute; inset: 0;
       background:
         radial-gradient(ellipse 55% 50% at 85% 35%, rgba(201,160,80,.13) 0%, transparent 65%),
-        radial-gradient(ellipse 45% 55% at 15% 70%, rgba(196,115,126,.10) 0%, transparent 65%);
+        radial-gradient(ellipse 45% 55% at 15% 70%, rgba(207,61,116,.10) 0%, transparent 65%);
     }
     /* shimmer lines — now rose-tinted */
     .hero-lines {
@@ -410,7 +370,7 @@
     .hero-line {
       position: absolute;
       width: 1px;
-      background: linear-gradient(180deg, transparent, rgba(196,115,126,.18), transparent);
+      background: linear-gradient(180deg, transparent, rgba(207,61,116,.18), transparent);
       animation: lineFade 6s ease-in-out infinite;
     }
     .hero-line:nth-child(1) { left: 15%; height: 60%; top: 20%; animation-delay: 0s; }
@@ -474,7 +434,7 @@
       letter-spacing: .03em;
       border: none; cursor: pointer;
       transition: all var(--transition);
-      box-shadow: 0 8px 28px rgba(196,115,126,.30);
+      box-shadow: 0 8px 28px rgba(207,61,116,.30);
     }
     .btn-primary:hover {
       background: linear-gradient(135deg, var(--gold), var(--gold-deep));
@@ -482,17 +442,17 @@
       box-shadow: 0 14px 36px rgba(201,160,80,.35);
     }
     .btn-ghost {
-      background: rgba(196,115,126,.07);
+      background: rgba(207,61,116,.07);
       color: var(--rose-accent);
       padding: 15px 36px;
       border-radius: 50px;
       font-size: 15px; font-weight: 400;
-      border: 1.5px solid rgba(196,115,126,.30);
+      border: 1.5px solid rgba(207,61,116,.30);
       cursor: pointer;
       transition: all var(--transition);
     }
     .btn-ghost:hover {
-      background: rgba(196,115,126,.12);
+      background: rgba(207,61,116,.12);
       border-color: var(--rose-deep);
       transform: translateY(-2px);
     }
@@ -528,7 +488,7 @@
     }
     .brand-ornament-top { animation-delay: .3s; margin-bottom: 18px; }
     .brand-ornament-bot { animation-delay: 1.8s; margin-top: 16px; }
-    .brand-orn-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(196,115,126,.40), transparent); }
+    .brand-orn-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(207,61,116,.40), transparent); }
     .brand-orn-diamond {
       width: 8px; height: 8px;
       background: var(--gold); transform: rotate(45deg);
@@ -565,11 +525,11 @@
     .bl {
       display: inline-block;
       opacity: 0;
-      transform: translateY(40px) scale(.85);
-      animation: letterUp .7s cubic-bezier(.22,1,.36,1) forwards;
+      transform: translate3d(0,44px,0) rotateX(-70deg) scale(.9); transform-origin: 50% 100%;
+      animation: letterUp .95s cubic-bezier(.22,1,.36,1) forwards;
     }
     .brand-encanto .bl {
-      background: linear-gradient(160deg, var(--rose-deep) 0%, var(--rose-accent) 50%, #6a2830 100%);
+      background: linear-gradient(160deg, var(--rose-deep) 0%, var(--rose-accent) 55%, #7a1c44 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
     .brand-sereia .bl {
@@ -596,9 +556,9 @@
     .brand-sereia .bl:nth-child(6) { animation-delay: 1.6s; }
 
     @keyframes letterUp {
-      0%   { opacity:0; transform: translateY(40px) scale(.85); }
+      0%   { opacity:0; transform: translate3d(0,44px,0) rotateX(-70deg) scale(.9); }
       60%  { opacity:1; }
-      100% { opacity:1; transform: translateY(0) scale(1); }
+      100% { opacity:1; transform: translate3d(0,0,0) rotateX(0deg) scale(1); }
     }
 
     /* "da" connector */
@@ -607,8 +567,8 @@
       margin: -2px 0;
       opacity: 0; animation: fadeUp .5s 1.05s ease forwards;
     }
-    .brand-conn-line { width: 36px; height: 1px; background: linear-gradient(90deg, transparent, rgba(196,115,126,.35)); }
-    .brand-conn-line:last-child { background: linear-gradient(90deg, rgba(196,115,126,.35), transparent); }
+    .brand-conn-line { width: 36px; height: 1px; background: linear-gradient(90deg, transparent, rgba(207,61,116,.35)); }
+    .brand-conn-line:last-child { background: linear-gradient(90deg, rgba(207,61,116,.35), transparent); }
     .brand-da {
       font-family: var(--ff-serif); font-size: clamp(16px, 3vw, 22px);
       letter-spacing: .3em; color: var(--rose-deep); font-style: italic;
@@ -710,7 +670,7 @@
       display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px;
     }
     .about-tag {
-      border: 1px solid rgba(196,113,126,.3);
+      border: 1px solid rgba(207,61,116,.3);
       color: var(--rose-deep);
       padding: 7px 16px;
       border-radius: 50px;
@@ -737,7 +697,7 @@
       background: var(--white);
       border-radius: var(--radius);
       padding: 32px 24px;
-      border: 1px solid rgba(196,115,126,.12);
+      border: 1px solid rgba(207,61,116,.12);
       transition: all var(--transition);
       position: relative; overflow: hidden;
     }
@@ -753,7 +713,7 @@
     .benefit-card:hover::before { transform: scaleX(1); }
     .benefit-icon {
       width: 48px; height: 48px;
-      background: linear-gradient(135deg, rgba(196,115,126,.12), rgba(201,160,80,.08));
+      background: linear-gradient(135deg, rgba(207,61,116,.12), rgba(201,160,80,.08));
       border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
       margin-bottom: 18px;
@@ -777,15 +737,15 @@
     }
     .service-card {
       background: rgba(255,255,255,.05);
-      border: 1px solid rgba(232,160,173,.2);
+      border: 1px solid rgba(240,130,170,.2);
       border-radius: var(--radius);
       padding: 28px 24px;
       transition: all var(--transition);
       cursor: pointer;
     }
     .service-card:hover {
-      background: rgba(232,160,173,.10);
-      border-color: rgba(232,160,173,.45);
+      background: rgba(240,130,170,.10);
+      border-color: rgba(240,130,170,.45);
       transform: translateY(-4px);
     }
     .service-card-top {
@@ -819,7 +779,7 @@
       background: var(--white);
       border-radius: var(--radius);
       padding: 32px 28px;
-      border: 1px solid rgba(196,115,126,.12);
+      border: 1px solid rgba(207,61,116,.12);
       transition: all var(--transition);
       position: relative;
     }
@@ -868,14 +828,14 @@
     .diff-item h3 { font-size: 16px; font-weight: 500; color: var(--white); margin-bottom: 8px; }
     .diff-item p { font-size: 14px; color: rgba(255,220,225,.5); line-height: 1.6; }
     .diff-divider {
-      width: 1px; background: rgba(232,160,173,.2);
+      width: 1px; background: rgba(240,130,170,.2);
     }
 
     /* ===== FAQ ===== */
     .faq { background: var(--cream); }
     .faq-list { max-width: 680px; margin: 50px auto 0; }
     .faq-item {
-      border-bottom: 1px solid rgba(196,113,126,.12);
+      border-bottom: 1px solid rgba(207,61,116,.12);
       overflow: hidden;
     }
     .faq-q {
@@ -888,7 +848,7 @@
     .faq-q:hover { color: var(--rose-accent); }
     .faq-icon {
       width: 28px; height: 28px; border-radius: 50%;
-      border: 1px solid rgba(196,113,126,.25);
+      border: 1px solid rgba(207,61,116,.25);
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; transition: all var(--transition);
       font-size: 18px; line-height: 1;
@@ -977,7 +937,7 @@
     .footer-top {
       display: grid; grid-template-columns: 2fr 1fr 1fr;
       gap: 40px; padding-bottom: 36px;
-      border-bottom: 1px solid rgba(232,160,173,.12);
+      border-bottom: 1px solid rgba(240,130,170,.12);
       margin-bottom: 28px;
     }
     .footer-brand {
@@ -1088,7 +1048,7 @@
       outline: none;
     }
     .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
-      border-color: var(--rose-deep); box-shadow: 0 0 0 3px rgba(196,115,126,.15);
+      border-color: var(--rose-deep); box-shadow: 0 0 0 3px rgba(207,61,116,.15);
     }
     .form-row textarea { resize: vertical; min-height: 80px; }
     .services-check {
@@ -1103,7 +1063,7 @@
     .check-item:hover { border-color: rgba(201,160,110,.3); }
     .check-item input[type=checkbox] { accent-color: var(--rose-deep); width: 16px; height: 16px; cursor: pointer; }
     .check-item label { font-size: 13px; color: var(--text); cursor: pointer; line-height: 1.3; }
-    .check-item.checked { border-color: var(--rose-deep); background: rgba(196,115,126,.06); }
+    .check-item.checked { border-color: var(--rose-deep); background: rgba(207,61,116,.06); }
     .modal-submit {
       width: 100%; padding: 16px;
       background: linear-gradient(135deg, var(--green-wa), #1da851);
@@ -1192,7 +1152,7 @@
       background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
       transform: translate3d(-120%,0,0); transition: transform .8s var(--ease-out);
     }
-    .btn-primary:hover { transform: perspective(700px) translate3d(0,-3px,0) rotateX(3deg); }
+    .btn-primary:hover { transform: perspective(700px) translate3d(var(--bx,0px), calc(-3px + var(--by,0px)), 0) rotateX(3deg); }
     .btn-primary:hover::after, .nav-cta:hover::after { transform: translate3d(120%,0,0); }
     .btn-primary:active, .btn-ghost:active, .nav-cta:active {
       transform: translate3d(0,-1px,0) scale(.97); transition-duration: .12s;
@@ -1268,12 +1228,16 @@
     .hero-mermaid {
       --mm-op: 1;
       position: absolute; z-index: 1; pointer-events: none;
-      right: clamp(0px, 3vw, 60px); bottom: -2%;
-      height: min(82svh, 700px); aspect-ratio: 320 / 560;
+      /* centrada no hero; o percurso de nado (translate/rotate) é aplicado por JS em .hero-mermaid-swim */
+      --mh: min(54svh, 460px);
+      left: 50%; top: 53%; height: var(--mh); aspect-ratio: 320 / 560;
+      margin: calc(var(--mh) * -.4) 0 0 calc(var(--mh) * -.2286);
       opacity: 0; animation: mermaidIn 1.8s 1.4s var(--ease-out) forwards;
     }
     @keyframes mermaidIn { from { opacity: 0; transform: translate3d(0,40px,0); } to { opacity: var(--mm-op); transform: translate3d(0,0,0); } }
     .hero-mermaid-par { position: relative; width: 100%; height: 100%; will-change: transform; }
+    /* nado: desloca, inclina e afasta em profundidade (gira em torno do quadril) */
+    .hero-mermaid-swim { position: relative; width: 100%; height: 100%; transform-origin: 40% 40%; will-change: transform, opacity; }
     .hm-halo {
       position: absolute; inset: -18% -40% -8%;
       background: radial-gradient(closest-side, rgba(237,217,163,.55), rgba(232,168,181,.22) 45%, transparent 72%);
@@ -1281,23 +1245,7 @@
     }
     @keyframes haloBreath { 0%,100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
     .hm-svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible;
-              filter: drop-shadow(0 14px 22px rgba(196,115,126,.22)); }
-    .hm-float  { transform-origin: 128px 280px; animation: hmFloat 6.4s ease-in-out infinite; }
-    .hm-t1     { transform-origin: 128px 262px; animation: hmT1 5.4s ease-in-out infinite; }
-    .hm-t2     { transform-origin: 167px 386px; animation: hmT2 5.4s .22s ease-in-out infinite; }
-    .hm-fin    { transform-origin: 218px 472px; animation: hmFin 5.4s .46s ease-in-out infinite; }
-    .hm-hair-b { transform-origin: 118px 46px;  animation: hmHair 7s ease-in-out infinite; }
-    .hm-hair-f { transform-origin: 118px 46px;  animation: hmHairF 7s .3s ease-in-out infinite; }
-    .hm-arm-l  { transform-origin: 98px 134px;  animation: hmArmL 6s ease-in-out infinite; }
-    .hm-arm-r  { transform-origin: 146px 134px; animation: hmArmR 6.4s .4s ease-in-out infinite; }
-    @keyframes hmFloat { 0%,100% { transform: translate3d(0,0,0) rotate(-1deg); } 50% { transform: translate3d(0,-10px,0) rotate(1.2deg); } }
-    @keyframes hmT1  { 0%,100% { transform: rotate(-3deg); } 30% { transform: rotate(2.5deg); } 60% { transform: rotate(4deg); } 80% { transform: rotate(-1deg); } }
-    @keyframes hmT2  { 0%,100% { transform: rotate(-6deg); } 30% { transform: rotate(5deg); }   60% { transform: rotate(8deg); } 80% { transform: rotate(-3deg); } }
-    @keyframes hmFin { 0%,100% { transform: rotate(-9deg); } 30% { transform: rotate(8deg); }   60% { transform: rotate(13deg); } 80% { transform: rotate(-5deg); } }
-    @keyframes hmHair  { 0%,100% { transform: rotate(-2deg) skewX(0deg); } 50% { transform: rotate(2.6deg) skewX(-2.5deg); } }
-    @keyframes hmHairF { 0%,100% { transform: rotate(-.8deg); } 50% { transform: rotate(1.2deg); } }
-    @keyframes hmArmL  { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(4deg); } }
-    @keyframes hmArmR  { 0%,100% { transform: rotate(2deg); }  50% { transform: rotate(-4deg); } }
+              filter: drop-shadow(0 14px 22px rgba(207,61,116,.22)); }
     .hero.is-offscreen .hero-mermaid *, .hero.is-offscreen .hero-rays i { animation-play-state: paused; }
 
     /* bolhas leves subindo */
@@ -1337,10 +1285,10 @@
     @keyframes ornTwinkle { 0%,100% { box-shadow: 0 0 8px rgba(201,160,80,.4); } 50% { box-shadow: 0 0 18px rgba(201,160,80,.85); } }
 
     @media (max-width: 1100px) {
-      .hero-mermaid { --mm-op: .38; right: -8%; height: 74svh; }
+      .hero-mermaid { --mm-op: .26; --mh: min(46svh, 420px); }
     }
     @media (max-width: 600px) {
-      .hero-mermaid { --mm-op: .30; right: -22%; height: 62svh; }
+      .hero-mermaid { --mm-op: .36; --mh: min(42svh, 340px); top: 60%; }
       .hero-rays i:nth-child(n+4) { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1424,7 +1372,7 @@
       content: ''; position: absolute; inset: 0; pointer-events: none;
       transform: translate3d(-120%,0,0); transition: transform .9s var(--ease-out);
     }
-    .btn-ghost::after { background: linear-gradient(115deg, transparent 30%, rgba(196,115,126,.16) 50%, transparent 70%); }
+    .btn-ghost::after { background: linear-gradient(115deg, transparent 30%, rgba(207,61,116,.16) 50%, transparent 70%); }
     .map-btn::after   { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%); }
     .btn-ghost:hover::after, .map-btn:hover::after { transform: translate3d(120%,0,0); }
     .map-btn, .modal-submit { position: relative; overflow: hidden; }
@@ -1433,7 +1381,7 @@
       background: radial-gradient(circle, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 70%);
       transform: scale(0); animation: eleRipple .8s var(--ease-out) forwards;
     }
-    .btn-ghost .ele-ripple { background: radial-gradient(circle, rgba(196,115,126,.28) 0%, rgba(196,115,126,0) 70%); }
+    .btn-ghost .ele-ripple { background: radial-gradient(circle, rgba(207,61,116,.28) 0%, rgba(207,61,116,0) 70%); }
 
     /* títulos e rótulos: revelação em foco, linha que se desenha, destaque em itálico */
     .reveal .section-title { transition: filter 1.1s var(--ease-out) .15s; }
@@ -1458,7 +1406,7 @@
     .service-price { display: inline-block; transform-origin: right center; transition: transform .6s var(--ease-out); }
     .service-card:hover .service-price { transform: scale(1.07); }
     .review-avatar { transition: transform .6s var(--ease-out), box-shadow .5s ease; }
-    .review-card:hover .review-avatar { transform: scale(1.1); box-shadow: 0 6px 16px rgba(196,115,126,.30); }
+    .review-card:hover .review-avatar { transform: scale(1.1); box-shadow: 0 6px 16px rgba(207,61,116,.30); }
     .review-card .review-stars { transition: letter-spacing 1.6s var(--ease-out) .3s; }
     .review-card:not(.visible) .review-stars { letter-spacing: -3px; }
     .diff-num { transition: transform .8s var(--ease-out); }
@@ -1485,11 +1433,191 @@
     .modal-overlay.open .ele-in { animation: eleRise .7s var(--ease-out) backwards; animation-delay: calc(.12s + var(--i, 0) * .045s); }
     .modal-close { transition: all var(--transition), transform .6s var(--ease-out); }
     .modal-close:hover { transform: rotate(90deg); }
-    .form-row input:hover, .form-row select:hover, .form-row textarea:hover { border-color: rgba(196,115,126,.35); }
+    .form-row input:hover, .form-row select:hover, .form-row textarea:hover { border-color: rgba(207,61,116,.35); }
     .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--rose-deep); }
     .check-item { transition: all var(--transition), transform .4s var(--ease-out); }
     .check-item:hover { transform: translateY(-1px); }
-  </style>
+
+    /* =====================================================================
+       CAMADA VIVA — luzes em movimento, profundidade e rolagem coordenada
+       (somente transform/opacity; mesma paleta rosa, dourado e neutros)
+       ===================================================================== */
+
+    /* hero: manchas de luz que derivam devagar + luz suave que segue o cursor */
+    .hero-aurora { position: absolute; inset: -8%; pointer-events: none; will-change: transform; }
+    .hero-aurora i {
+      position: absolute; border-radius: 50%; opacity: .9;
+      animation: auroraDrift 20s ease-in-out infinite alternate;
+    }
+    .hero-aurora i:nth-child(1) { width: 46vmax; height: 46vmax; left: -6%; top: -4%;
+      background: radial-gradient(circle, rgba(232,168,181,.34), transparent 66%); }
+    .hero-aurora i:nth-child(2) { width: 40vmax; height: 40vmax; right: -4%; top: 12%;
+      background: radial-gradient(circle, rgba(237,217,163,.46), transparent 66%); animation-duration: 26s; animation-delay: -8s; }
+    .hero-aurora i:nth-child(3) { width: 34vmax; height: 34vmax; left: 30%; bottom: -12%;
+      background: radial-gradient(circle, rgba(255,255,255,.55), transparent 66%); animation-duration: 23s; animation-delay: -14s; }
+    @keyframes auroraDrift {
+      0%   { transform: translate3d(-4%,-3%,0) scale(1); }
+      50%  { transform: translate3d(6%,4%,0) scale(1.14); }
+      100% { transform: translate3d(-2%,7%,0) scale(.95); }
+    }
+    .hero-spot {
+      position: absolute; left: 0; top: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px;
+      border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform;
+      background: radial-gradient(circle, rgba(255,255,255,.50), rgba(237,217,163,.16) 42%, transparent 68%);
+      transition: opacity .9s ease;
+    }
+    .hero.spot-on .hero-spot { opacity: 1; }
+    .hero.is-offscreen .hero-aurora i { animation-play-state: paused; }
+    .brand-word { perspective: 800px; }
+    .brand-ornament-top .brand-orn-line, .brand-ornament-bot .brand-orn-line { animation: ornDraw 1.5s var(--ease-out) backwards; }
+    .brand-ornament-top .brand-orn-line { animation-delay: .35s; }
+    .brand-ornament-bot .brand-orn-line { animation-delay: 1.85s; }
+    @keyframes ornDraw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    /* botões: elevação 3D também nos secundários, anel de luz e atração leve ao cursor */
+    .btn-ghost:hover {
+      transform: perspective(700px) translate3d(var(--bx,0px), calc(-3px + var(--by,0px)), 0) rotateX(3deg);
+      box-shadow: 0 12px 28px rgba(207,61,116,.16);
+    }
+    .nav-cta:hover { transform: perspective(600px) translate3d(0,-2px,0) rotateX(4deg); }
+    .btn-primary:hover { box-shadow: 0 14px 36px rgba(201,160,80,.35), 0 0 0 6px rgba(237,217,163,.20); }
+    .wa-float { transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+    .wa-float:hover { transform: translate3d(0,-4px,0) scale(1.06); }
+    .wa-float:active { transform: scale(.95); transition-duration: .12s; }
+
+    /* cards: entram "subindo" em perspectiva e ganham camadas de profundidade no mouse */
+    .benefit-card.reveal:not(.visible), .service-card.reveal:not(.visible), .review-card.reveal:not(.visible) {
+      transform: perspective(900px) translate3d(0,46px,0) rotateX(9deg) scale(.97); transform-origin: 50% 100%;
+    }
+    .diff-item.reveal:not(.visible) { transform: translate3d(0,30px,0) scale(.94); }
+    .reveal[data-rv="left"]:not(.visible)  { transform: translate3d(-48px,0,0); }
+    .reveal[data-rv="right"]:not(.visible) { transform: translate3d(48px,0,0); }
+    .tilt { --px: 0; --py: 0; }
+    .tilt h3, .tilt p, .tilt .review-text { transition: transform .35s ease-out, color .5s ease; }
+    .tilt.tilting h3 { transform: translate3d(calc(var(--px) * 7px), calc(var(--py) * 5px), 0); }
+    .tilt.tilting p, .tilt.tilting .review-text { transform: translate3d(calc(var(--px) * 3.5px), calc(var(--py) * 2.5px), 0); }
+    .benefit-card.tilting .benefit-icon {
+      transform: translate3d(calc(var(--px) * 10px), calc(var(--py) * 7px - 3px), 0) scale(1.08) rotate(-4deg);
+    }
+    .faq-item { transition: background-color .5s ease, transform .6s var(--ease-out); }
+    .faq-item:hover { transform: translate3d(4px,0,0); }
+
+    /* seções: luz ambiente em profundidade, deslocada pela rolagem (via JS) */
+    .section { position: relative; overflow: hidden; }
+    .section > *:not(.sec-glow) { position: relative; z-index: 1; }
+    .sec-glow {
+      position: absolute; z-index: 0; top: 6%; right: -14%; pointer-events: none;
+      width: min(640px, 86vw); aspect-ratio: 1; border-radius: 50%; will-change: transform;
+      background: radial-gradient(circle, rgba(232,168,181,.26), rgba(237,217,163,.10) 45%, transparent 68%);
+    }
+    .sec-glow.is-left { right: auto; left: -14%; top: auto; bottom: 4%; }
+    .services .sec-glow, .differentials .sec-glow {
+      background: radial-gradient(circle, rgba(201,160,80,.16), rgba(207,61,116,.08) 45%, transparent 68%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-aurora i, .brand-orn-line { animation: none !important; }
+      .hero-spot { display: none; }
+      .reveal:not(.visible), .reveal[data-rv]:not(.visible) { transform: none !important; }
+      .bl { transform: none; }
+    }
+  
+    /* =====================================================================
+       TEMA ROSA VIVO — mais presença do rosa, brilho e movimento elegantes
+       (o dourado segue como acabamento; fundos claros continuam de respiro)
+       ===================================================================== */
+
+    /* hero: luz rosada mais presente, bokeh e cintilações */
+    .hero-bg::after {
+      background:
+        radial-gradient(ellipse 55% 50% at 85% 35%, rgba(201,160,80,.14) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 60% at 12% 68%, rgba(207,61,116,.10) 0%, transparent 66%),
+        radial-gradient(ellipse 40% 34% at 52% 6%, rgba(238,143,176,.20) 0%, transparent 70%);
+    }
+    .hero-aurora i:nth-child(1) { background: radial-gradient(circle, rgba(238,143,176,.36), transparent 66%); }
+    .hero-aurora i:nth-child(4) { width: 30vmax; height: 30vmax; right: 14%; bottom: -8%;
+      background: radial-gradient(circle, rgba(207,61,116,.14), transparent 66%); animation-duration: 29s; animation-delay: -4s; }
+    .hk {                                      /* bokeh rosado que sobe devagar */
+      position: absolute; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), rgba(238,143,176,.42) 45%, rgba(207,61,116,0) 72%);
+      animation: bokehDrift linear infinite;
+    }
+    @keyframes bokehDrift {
+      0%   { transform: translate3d(0,30px,0) scale(.7); opacity: 0; }
+      18%  { opacity: .5; }
+      80%  { opacity: .32; }
+      100% { transform: translate3d(var(--dx,24px),-46svh,0) scale(1.15); opacity: 0; }
+    }
+    .hs {                                      /* cintilações ✦ em rosa e dourado */
+      position: absolute; pointer-events: none; line-height: 1; opacity: 0;
+      animation: twinkle 4.6s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+      45%     { opacity: .95; transform: scale(1) rotate(40deg); }
+      60%     { opacity: .7; transform: scale(.85) rotate(60deg); }
+    }
+    .brand-wrap > .hs { z-index: 2; }
+    .hero.is-offscreen .hk, .hero.is-offscreen .hs { animation-play-state: paused; }
+    .brand-wrap::before {
+      background: radial-gradient(ellipse at center, rgba(237,217,163,.40), rgba(238,143,176,.24) 48%, transparent 72%);
+    }
+    .brand-orn-line { background: linear-gradient(90deg, transparent, rgba(207,61,116,.55), transparent); }
+    .brand-orn-rose { animation: twinkleSoft 3.6s ease-in-out infinite; }
+    @keyframes twinkleSoft { 0%,100% { transform: scale(1) rotate(0deg); opacity: .8; } 50% { transform: scale(1.35) rotate(45deg); opacity: 1; } }
+
+    /* botões: rosa vivo, reflexo que passa sozinho de tempos em tempos */
+    .btn-primary, .nav-cta { background: linear-gradient(135deg, #e0518a 0%, var(--rose-deep) 45%, var(--rose-accent) 100%); }
+    .btn-primary { box-shadow: 0 10px 30px rgba(207,61,116,.38), inset 0 1px 0 rgba(255,255,255,.28); }
+    .btn-primary:hover, .nav-cta:hover { background: linear-gradient(135deg, #e0518a 0%, var(--rose-deep) 45%, var(--rose-accent) 100%); }
+    .hero-actions .btn-primary::after, .cta-actions .btn-primary::after { animation: btnSheen 6s 4s var(--ease-out) infinite; }
+    .hero-actions .btn-primary:hover::after, .cta-actions .btn-primary:hover::after { animation: none; }
+    @keyframes btnSheen { 0%,72% { transform: translate3d(-120%,0,0); } 100% { transform: translate3d(120%,0,0); } }
+    .btn-ghost { background: rgba(255,255,255,.55); border-color: rgba(207,61,116,.45); color: var(--rose-accent); }
+    .btn-ghost:hover { background: rgba(207,61,116,.10); border-color: var(--rose-deep); box-shadow: 0 12px 28px rgba(207,61,116,.22); }
+    .cta-final .btn-ghost { background: rgba(255,255,255,.08); border-color: rgba(255,200,220,.55); color: #ffe3ee; }
+    .cta-final .btn-ghost:hover { background: rgba(255,255,255,.16); border-color: #fff; }
+    .modal-submit { background: linear-gradient(135deg, #e0518a, var(--rose-deep) 45%, var(--rose-accent)); }
+
+    /* títulos e detalhes */
+    .section-title em { color: var(--rose-deep); }
+    .services .section-title em, .differentials .section-title em { color: #ff9cc0; }
+    .services .section-label, .differentials .section-label { color: #ffb3cf; }
+    nav.scrolled { box-shadow: 0 2px 22px rgba(207,61,116,.12), inset 0 -1px 0 rgba(207,61,116,.14); }
+
+    /* cards: borda e luz rosadas que acendem no hover */
+    .benefit-card, .review-card { border-color: rgba(207,61,116,.16); box-shadow: 0 4px 22px rgba(207,61,116,.06); }
+    .benefit-card:hover, .review-card:hover { border-color: rgba(207,61,116,.42); box-shadow: 0 18px 44px rgba(207,61,116,.22), 0 0 0 1px rgba(238,143,176,.25); }
+    .benefit-icon { background: linear-gradient(135deg, #ffe3ee, #fff5ea); }
+    .tilt { --glare: rgba(238,143,176,.16); }
+    .service-card { border-color: rgba(255,170,205,.22); }
+    .service-card:hover { background: rgba(255,150,195,.11); border-color: rgba(255,160,200,.6); box-shadow: 0 18px 44px rgba(0,0,0,.28), 0 0 26px rgba(255,120,175,.16); }
+    .service-card.tilt { --glare: rgba(255,170,205,.13); }
+    .about-tag { background: rgba(255,255,255,.6); border-color: rgba(207,61,116,.38); }
+    .about-tag:hover { background: var(--rose-deep); color: #fff; border-color: var(--rose-deep); box-shadow: 0 8px 20px rgba(207,61,116,.26); }
+    .review-avatar { background: linear-gradient(135deg, #e0518a, var(--rose-accent)); }
+    .faq-item.open { background: linear-gradient(90deg, rgba(207,61,116,.06), transparent 70%); }
+    .faq-item.open .faq-q { color: var(--rose-deep); }
+
+    /* seções: luz ambiente mais rosada e uma "costura" de luz que se desenha na entrada */
+    .sec-glow { background: radial-gradient(circle, rgba(238,143,176,.34), rgba(237,217,163,.12) 45%, transparent 68%); }
+    .services .sec-glow, .differentials .sec-glow { background: radial-gradient(circle, rgba(255,110,170,.20), rgba(201,160,80,.10) 45%, transparent 68%); }
+    .sec-seam {
+      position: absolute; z-index: 1; top: 0; left: 50%; width: min(520px, 70%); height: 2px; margin-left: calc(min(520px, 70%) / -2);
+      background: linear-gradient(90deg, transparent, var(--rose-deep) 30%, var(--gold) 50%, var(--rose-deep) 70%, transparent);
+      transform: scaleX(0); opacity: .0; pointer-events: none;
+      transition: transform 1.6s var(--ease-out), opacity 1.2s ease;
+    }
+    .section.in-view .sec-seam { transform: scaleX(1); opacity: .75; }
+    .section > .sec-seam { position: absolute; }
+    .cta-final::before { background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255,110,170,.20) 0%, rgba(201,160,85,.08) 45%, transparent 72%); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hk, .hs { display: none; }
+      .hero-actions .btn-primary::after, .cta-actions .btn-primary::after, .brand-orn-rose { animation: none !important; }
+      .sec-seam { transform: scaleX(1); opacity: .75; }
+    }
+</style>
 </head>
 
 <body>
@@ -1552,6 +1680,8 @@
   <!-- HERO -->
   <section class="hero" id="hero">
     <div class="hero-bg"></div>
+    <div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hero-spot" aria-hidden="true"></div>
     <div class="hero-rays" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hero-lines">
       <div class="hero-line"></div>
@@ -1564,89 +1694,33 @@
     <div class="hero-particles" id="hero-particles"></div>
 
     <div class="hero-mermaid" aria-hidden="true">
-      <div class="hero-mermaid-par">
+      <div class="hero-mermaid-par"><div class="hero-mermaid-swim">
         <div class="hm-halo"></div>
+        <!-- sereia: o desenho articulado é montado e animado por JS (módulo Mermaid) -->
         <svg class="hm-svg" viewBox="0 0 320 560" xmlns="http://www.w3.org/2000/svg" focusable="false">
           <defs>
-            <linearGradient id="hmTail" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#9a7230"/><stop offset=".35" stop-color="#c9a050"/>
-              <stop offset=".6" stop-color="#edd9a3"/><stop offset=".82" stop-color="#c9a050"/><stop offset="1" stop-color="#c4737e"/>
+            <linearGradient id="hmTail" gradientUnits="userSpaceOnUse" x1="104" y1="205" x2="214" y2="470">
+              <stop offset="0" stop-color="#9a7230"/><stop offset=".3" stop-color="#c9a050"/>
+              <stop offset=".56" stop-color="#e6cb8b"/><stop offset=".8" stop-color="#c9a050"/><stop offset="1" stop-color="#c4737e"/>
             </linearGradient>
-            <linearGradient id="hmShade" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
-              <stop offset="1" stop-color="#5a1826" sstop-opacity=".30"/>
+            <linearGradient id="hmHair" gradientUnits="userSpaceOnUse" x1="150" y1="36" x2="70" y2="270">
+              <stop offset="0" stop-color="#8f4450"/><stop offset=".4" stop-color="#6a2a37"/><stop offset="1" stop-color="#35101c"/>
             </linearGradient>
-            <linearGradient id="hmHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a85662"/><stop offset=".45" stop-color="#7a3340"/><stop offset="1" stop-color="#3d1020"/></linearGradient>
-            <linearGradient id="hmSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf0f3"/><stop offset=".7" stop-color="#f8dde3"/><stop offset="1" stop-color="#e8a8b5"/></linearGradient>
+            <linearGradient id="hmSkin" gradientUnits="userSpaceOnUse" x1="78" y1="44" x2="186" y2="236">
+              <stop offset="0" stop-color="#e9c19d"/><stop offset=".55" stop-color="#d3a07b"/><stop offset="1" stop-color="#b57b58"/>
+            </linearGradient>
             <linearGradient id="hmGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#edd9a3"/><stop offset=".55" stop-color="#c9a050"/><stop offset="1" stop-color="#9a7230"/></linearGradient>
-            <linearGradient id="hmFin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#edd9a3" stop-opacity=".95"/><stop offset=".6" stop-color="#c9a050" stop-opacity=".8"/><stop offset="1" stop-color="#c4737e" stop-opacity=".7"/></linearGradient>
-            <radialGradient id="hmBlush"><stop offset="0" stop-color="#e8a8b5" stop-opacity=".6"/><stop offset="1" stop-color="#e8a8b5" stop-opacity="0"/></radialGradient>
+            <linearGradient id="hmFin" gradientUnits="userSpaceOnUse" x1="150" y1="440" x2="270" y2="556">
+              <stop offset="0" stop-color="#edd9a3" stop-opacity=".95"/><stop offset=".55" stop-color="#c9a050" stop-opacity=".82"/><stop offset="1" stop-color="#c4737e" stop-opacity=".72"/>
+            </linearGradient>
+            <linearGradient id="hmFinS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a050" stop-opacity=".9"/><stop offset="1" stop-color="#e8a8b5" stop-opacity=".55"/></linearGradient>
+            <radialGradient id="hmBlush"><stop offset="0" stop-color="#c4737e" stop-opacity=".5"/><stop offset="1" stop-color="#c4737e" stop-opacity="0"/></radialGradient>
             <pattern id="hmScale" width="14" height="11" patternUnits="userSpaceOnUse">
-              <path d="M0,11 Q7,2 14,11 M-7,5.5 Q0,-3 7,5.5 M7,5.5 Q14,-3 21,5.5" stroke="#fff" stroke-opacity=".32" stroke-width="1" fill="none"/>
+              <path d="M0,11 Q7,2 14,11 M-7,5.5 Q0,-3 7,5.5 M7,5.5 Q14,-3 21,5.5" stroke="#fff" stroke-opacity=".34" stroke-width="1" fill="none"/>
             </pattern>
           </defs>
-          <g class="hm-float">
-            <!-- cabelo (atrás) -->
-            <g class="hm-hair-b">
-              <path fill="url(#hmHair)" d="M120,44 C84,40 62,70 66,110 C68,150 50,186 36,232 C30,258 36,290 50,300 C46,270 62,250 70,222 C80,250 78,280 70,308 C84,296 98,262 100,226 C108,196 112,160 112,130 L130,130 C132,112 140,84 138,64 C134,50 128,45 120,44 Z"/>
-              <path d="M96,70 C80,110 70,160 52,214 M108,80 C98,130 92,180 80,240 M84,60 C66,100 58,140 46,190" stroke="#edd9a3" stroke-opacity=".28" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-            </g>
-            <!-- cauda em três segmentos encadeados -->
-            <g class="hm-t1">
-              <path fill="url(#hmTail)" d="M104,258 L152,258 C156,310 166,346 188,376 L146,396 C122,366 106,320 104,258 Z"/>
-              <path fill="url(#hmScale)" d="M104,258 L152,258 C156,310 166,346 188,376 L146,396 C122,366 106,320 104,258 Z"/>
-              <path fill="url(#hmShade)" d="M104,258 L152,258 C156,310 166,346 188,376 L146,396 C122,366 106,320 104,258 Z"/>
-              <g class="hm-t2">
-                <path fill="url(#hmTail)" d="M146,396 L188,376 C214,402 232,432 238,466 L198,478 C186,446 168,418 146,396 Z"/>
-                <path fill="url(#hmScale)" d="M146,396 L188,376 C214,402 232,432 238,466 L198,478 C186,446 168,418 146,396 Z"/>
-                <path fill="url(#hmShade)" d="M146,396 L188,376 C214,402 232,432 238,466 L198,478 C186,446 168,418 146,396 Z"/>
-                <g class="hm-fin">
-                  <path fill="url(#hmFin)" d="M198,478 C190,500 172,520 150,548 C176,548 200,536 216,514 C228,534 252,548 284,550 C266,528 250,500 238,466 Z"/>
-                  <path d="M216,476 C208,500 190,526 160,546 M222,480 C222,506 218,526 216,514 M232,476 C240,504 258,530 280,548 M226,478 C232,500 242,522 262,540" stroke="#fff" stroke-opacity=".4" stroke-width="1" fill="none" stroke-linecap="round"/>
-                </g>
-              </g>
-            </g>
-            <!-- braço esquerdo -->
-            <g class="hm-arm-l">
-              <path d="M98,134 C78,152 62,176 56,204" stroke="#f8dde3" stroke-width="11" fill="none" stroke-linecap="round"/>
-              <path d="M56,204 C52,214 50,220 47,229" stroke="#f8dde3" stroke-width="6" fill="none" stroke-linecap="round"/>
-            </g>
-            <!-- tronco -->
-            <path fill="url(#hmSkin)" d="M96,130 C104,124 112,122 120,122 C130,122 140,124 148,130 C153,150 149,176 141,196 C137,210 140,236 150,272 C140,284 116,284 106,272 C110,244 112,222 112,214 C106,196 97,170 96,130 Z"/>
-            <path d="M106,272 C116,284 140,284 150,272" stroke="#c9a050" stroke-width="1.4" fill="none" opacity=".7"/>
-            <path d="M112,98 L110,126 L128,126 L126,98 Z" fill="#f8dde3"/>
-            <!-- concha, colar de pérolas -->
-            <path fill="url(#hmGold)" d="M98,150 C100,134 120,132 122,150 C120,162 104,164 98,150 Z"/>
-            <path fill="url(#hmGold)" d="M126,150 C130,132 150,134 152,150 C148,164 132,162 126,150 Z"/>
-            <path d="M110,136 L110,158 M104,140 L103,156 M116,140 L117,156 M138,138 L138,160 M132,141 L131,157 M144,141 L145,157" stroke="#fff" stroke-opacity=".4" stroke-width=".8"/>
-            <g fill="#fdf0f3" stroke="#edd9a3" stroke-width=".6">
-              <circle cx="104" cy="128" r="2.2"/><circle cx="110" cy="132" r="2.2"/><circle cx="116" cy="134" r="2.4"/><circle cx="123" cy="135" r="2.6"/><circle cx="130" cy="134" r="2.4"/><circle cx="136" cy="132" r="2.2"/><circle cx="142" cy="128" r="2.2"/>
-            </g>
-            <!-- braço direito -->
-            <g class="hm-arm-r">
-              <path d="M146,134 C170,146 192,160 210,162" stroke="#f8dde3" stroke-width="11" fill="none" stroke-linecap="round"/>
-              <path d="M210,162 C220,164 228,168 234,175" stroke="#f8dde3" stroke-width="6" fill="none" stroke-linecap="round"/>
-            </g>
-            <!-- cabeça -->
-            <g transform="rotate(-10 118 78)">
-              <ellipse cx="118" cy="78" rx="23" ry="28" fill="url(#hmSkin)"/>
-              <ellipse cx="105" cy="88" rx="8" ry="6" fill="url(#hmBlush)"/><ellipse cx="131" cy="88" rx="8" ry="6" fill="url(#hmBlush)"/>
-              <g stroke="#5a1826" fill="none" stroke-linecap="round">
-                <path d="M104,76 Q110,71 115,76" stroke-width="1.6"/><path d="M121,76 Q126,71 132,76" stroke-width="1.6"/>
-                <path d="M103,68 Q109,64 115,68 M121,68 Q127,64 133,68" stroke-width="1" opacity=".55"/>
-                <path d="M118,81 q-2,5 1,6" stroke="#c4737e" stroke-width="1" opacity=".6"/>
-              </g>
-              <path d="M112,95 Q118,99.5 124,95 Q118,92.5 112,95 Z" fill="#c4737e"/>
-            </g>
-            <!-- franja e adorno -->
-            <g class="hm-hair-f">
-              <path fill="url(#hmHair)" d="M96,70 C98,46 126,36 142,56 C130,50 112,52 104,72 C102,80 100,90 98,104 C92,92 92,80 96,70 Z"/>
-              <circle cx="141" cy="55" r="6" fill="url(#hmGold)"/><circle cx="141" cy="55" r="2.2" fill="#fdf0f3"/>
-              <path d="M147,52 C156,46 162,50 160,56 C156,58 150,57 147,52 Z" fill="url(#hmGold)" opacity=".9"/>
-            </g>
-          </g>
         </svg>
-      </div>
+      </div></div>
     </div>
 
     <div class="hero-content">
@@ -1888,6 +1962,7 @@
               <div class="review-date">Dezembro 2026</div>
             </div>
           </div>
+        </div>
         <div class="review-card reveal">
           <div class="review-verified">✓ Verificado</div>
           <div class="review-stars">★★★★★</div>
@@ -2210,6 +2285,386 @@
   <script>
     const WA_NUMBER = '5521996093885';
 
+    /* ===== SEREIA VIVA: desenho articulado + animação procedural =====
+       Um único desenho (construído aqui) é usado no hero e no loading.
+       Esqueleto hierárquico: quadril → coluna/tronco → cabeça, braços (ombro,
+       cotovelo, punho), cauda em 14 vértebras, nadadeiras e mechas de cabelo
+       flexíveis. Um só requestAnimationFrame move tudo com ondas que se
+       propagam e variam de ritmo e intensidade — nada de ciclo mecânico. */
+    const Mermaid = (function () {
+      'use strict';
+      const NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2, DEG = Math.PI / 180;
+      const f = n => n.toFixed(2);
+      const mk = (tag, attrs, parent) => {
+        const e = document.createElementNS(NS, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+      };
+      const P = (x, y) => ({ x, y });
+
+      /* curva suave (Catmull-Rom → Bézier) passando por todos os pontos */
+      function curve(pts) {
+        let d = '';
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+          d += 'C' + f(p1.x + (p2.x - p0.x) / 6) + ',' + f(p1.y + (p2.y - p0.y) / 6) + ' ' +
+                     f(p2.x - (p3.x - p1.x) / 6) + ',' + f(p2.y - (p3.y - p1.y) / 6) + ' ' + f(p2.x) + ',' + f(p2.y);
+        }
+        return d;
+      }
+      /* bordas esquerda/direita de uma fita ao longo de uma espinha */
+      function edges(pts, w) {
+        const L = [], R = [], n = pts.length;
+        for (let i = 0; i < n; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+          const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+          const nx = dy / len, ny = -dx / len;
+          L.push(P(pts[i].x + nx * w[i], pts[i].y + ny * w[i]));
+          R.push(P(pts[i].x - nx * w[i], pts[i].y - ny * w[i]));
+        }
+        return { L, R };
+      }
+      /* fita fechada (mecha de cabelo, nadadeira, membro) */
+      function ribbon(pts, w) {
+        const { L, R } = edges(pts, w);
+        R.reverse();
+        return 'M' + f(L[0].x) + ',' + f(L[0].y) + curve(L) + 'L' + f(R[0].x) + ',' + f(R[0].y) + curve(R) + 'Z';
+      }
+      const line = pts => 'M' + f(pts[0].x) + ',' + f(pts[0].y) + curve(pts);
+
+      /* cinemática direta: gira cada junta (em graus, acumulando) a partir da pose de repouso */
+      function fk(rest, offs) {
+        const out = [rest[0]];
+        let acc = 0;
+        for (let i = 1; i < rest.length; i++) {
+          acc += (offs[i - 1] || 0) * DEG;
+          const dx = rest[i].x - rest[i - 1].x, dy = rest[i].y - rest[i - 1].y;
+          const c = Math.cos(acc), s = Math.sin(acc), p = out[i - 1];
+          out.push(P(p.x + dx * c - dy * s, p.y + dx * s + dy * c));
+        }
+        return out;
+      }
+      /* reamostra uma curva de controle [x,y,meia-largura] em n trechos */
+      function sample(ctrl, n) {
+        const out = [], m = ctrl.length - 1;
+        for (let k = 0; k <= n; k++) {
+          const u = k / n * m, i = Math.min(m - 1, Math.floor(u)), t = u - i;
+          const p0 = ctrl[i - 1] || ctrl[i], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[i + 2] || p2;
+          const cr = j => .5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t * t * t);
+          out.push({ x: cr(0), y: cr(1), w: cr(2) });
+        }
+        return out;
+      }
+      const pts = arr => arr.map(a => P(a[0], a[1]));
+
+      /* ---------- pose de repouso (viewBox 320 × 560) ---------- */
+      const HIP = P(128, 222), NECK = P(128, 106);
+      const N = 14;                                    /* vértebras da cauda */
+      const TAIL = sample([[128,222,30],[125,256,29],[125,296,24.5],[132,336,19.5],[146,375,15.2],[166,410,11.5],[188,440,8.4],[208,464,6]], N);
+      const FLUKE = [
+        { rest: pts([[208,464],[200,488],[184,512],[162,534],[140,550]]), w: [5,13,14.5,9,.4], lag: .55, dir: 1 },
+        { rest: pts([[208,464],[222,487],[243,510],[268,531],[292,545]]), w: [5,13,14.5,9,.4], lag: .95, dir: -1 }
+      ];
+      const HIPFIN = [-1, 1].map((s, i) => {          /* barbatanas laterais, presas à 4ª vértebra */
+        const t = TAIL[4], x = t.x + s * (t.w - 2), y = t.y;
+        return { seg: 4, rest: [P(x, y), P(x + s * 8, y + 12), P(x + s * 13, y + 27), P(x + s * 14, y + 42)], w: [2.5, 5.5, 4.6, .3], lag: .4 + i * .4, dir: -s };
+      });
+      const LOCKS = [   /* mechas atrás do corpo */
+        { rest: pts([[110,60],[90,88],[74,122],[58,152],[42,178],[28,196]]),        w: [6,8.5,8,6.5,4.5,.3],     ph: 0.0, sp: 1.00 },
+        { rest: pts([[114,58],[97,80],[87,114],[77,150],[65,186],[52,218],[42,246]]), w: [6,13,14.5,13,10.5,7,.3], ph: 1.1, sp: .93 },
+        { rest: pts([[119,56],[105,86],[99,124],[93,162],[85,200],[74,234],[67,264]]), w: [6,13,14,12.5,10,6.5,.3], ph: 2.3, sp: 1.07 },
+        { rest: pts([[125,56],[113,92],[109,132],[107,172],[102,208],[97,240],[90,270]]), w: [6,12.5,13,11,9,5.5,.3], ph: 3.2, sp: .88 },
+        { rest: pts([[141,58],[155,82],[161,114],[166,148],[171,180],[179,208],[186,228]]), w: [6,11.5,12,10,8,5,.3], ph: 4.4, sp: 1.12 },
+        { rest: pts([[147,58],[161,86],[171,110],[178,138],[188,162],[198,178]]),   w: [7,9.5,9.5,7.5,5,.3],     ph: 5.2, sp: .97 }
+      ];
+      const FRONT = [   /* mechas à frente dos ombros */
+        { rest: pts([[111,82],[105,106],[101,130],[100,154],[103,176]]), w: [3.5,6,6,4.2,.3], ph: 1.8, sp: 1.05 },
+        { rest: pts([[146,84],[151,104],[153,124],[151,142]]),           w: [3,5,4.4,.3],     ph: 3.9, sp: .9 }
+      ];
+      [LOCKS, FRONT].forEach(set => set.forEach((l, n) => {     /* ondulado natural das mechas */
+        const e = edges(l.rest, l.rest.map((_, j) => (j && j < l.rest.length - 1) ? (j % 2 ? 1 : -1) * (n % 2 ? 3.4 : -3.4) : 0));
+        l.rest = e.L;
+      }));
+      const ARMS = [
+        { S: P(99,128),  E: P(80,163),  W: P(68,195),  H: P(62,213), sp: TAU / 5.2, ph: 0,   sign: 1 },
+        { S: P(157,128), E: P(182,156), W: P(207,170), H: P(223,180), sp: TAU / 5.9, ph: 2.4, sign: -1 }
+      ];
+
+      /* ---------- construção do desenho ---------- */
+      function build(svg) {
+        const defs = svg.querySelector('defs');
+        const rig = mk('g', { class: 'hm-rig' }, svg);
+        const hairB = mk('g', { class: 'hm-hair-b' }, rig);
+        const upper = mk('g', { class: 'hm-upper' }, rig);
+        const tailG = mk('g', { class: 'hm-tail' }, rig);
+        const hairF = mk('g', { class: 'hm-hair-f' }, rig);
+
+        /* cabelo de trás */
+        mk('path', { fill: 'url(#hmHair)', d: 'M103,74 C100,46 116,34 130,34 C146,34 156,48 153,72 C152,90 146,100 128,102 C112,102 104,92 103,74 Z' }, hairB);
+        LOCKS.forEach((l, i) => {
+          mk('path', { class: 'hm-lock', 'data-k': 'b' + i, fill: 'url(#hmHair)' }, hairB);
+          mk('path', { class: 'hm-lock-hl', 'data-k': 'bh' + i, fill: 'none', stroke: i % 2 ? '#edd9a3' : '#e8a8b5', 'stroke-opacity': '.26', 'stroke-width': '1.1', 'stroke-linecap': 'round' }, hairB);
+        });
+
+        /* braços (ombro → cotovelo → punho), atrás do tronco */
+        ARMS.forEach((a, i) => {
+          const g  = mk('g', { 'data-k': 'arm' + i }, upper);
+          const d1 = P((a.E.x - a.S.x), (a.E.y - a.S.y)), d2 = P(a.W.x - a.E.x, a.W.y - a.E.y);
+          const mid = (p, q, t) => P(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t);
+          mk('circle', { cx: a.S.x, cy: a.S.y, r: 7.6, fill: 'url(#hmSkin)' }, g);
+          mk('path', { fill: 'url(#hmSkin)', d: ribbon([a.S, mid(a.S, a.E, .35), mid(a.S, a.E, .7), a.E], [7.6, 7.1, 6.3, 5.7]) }, g);
+          const fg = mk('g', { 'data-k': 'fore' + i }, g);
+          mk('circle', { cx: a.E.x, cy: a.E.y, r: 5.7, fill: 'url(#hmSkin)' }, fg);
+          mk('path', { fill: 'url(#hmSkin)', d: ribbon([a.E, mid(a.E, a.W, .3), mid(a.E, a.W, .7), a.W], [5.7, 5.8, 4.6, 3.7]) }, fg);
+          const hg = mk('g', { 'data-k': 'hand' + i }, fg);
+          const hx = a.H.x - a.W.x, hy = a.H.y - a.W.y, nx = -hy * a.sign, ny = hx * a.sign;
+          mk('circle', { cx: a.W.x, cy: a.W.y, r: 3.7, fill: 'url(#hmSkin)' }, hg);
+          mk('path', { fill: 'url(#hmSkin)', d: ribbon([a.W, P(a.W.x + hx * .35, a.W.y + hy * .35), P(a.W.x + hx * .72 + nx * .05, a.W.y + hy * .72 + ny * .05), P(a.H.x + nx * .16, a.H.y + ny * .16)], [3.7, 4.5, 3.4, .7]) }, hg);
+          mk('path', { fill: 'url(#hmSkin)', d: ribbon([P(a.W.x + hx * .12, a.W.y + hy * .12), P(a.W.x + hx * .4 - nx * .3, a.W.y + hy * .4 - ny * .3), P(a.W.x + hx * .66 - nx * .42, a.W.y + hy * .66 - ny * .42)], [2, 1.7, .5]) }, hg);
+          /* sombra suave na parte de baixo do braço */
+          mk('path', { fill: 'none', stroke: '#8a4f33', 'stroke-opacity': '.11', 'stroke-width': '2.6', 'stroke-linecap': 'round',
+                       d: line([P(a.S.x + d1.x * .2 + 3.2, a.S.y + d1.y * .2 + 3.6), P(a.S.x + d1.x * .8 + 2.4, a.S.y + d1.y * .8 + 3)]) }, g);
+          mk('path', { fill: 'none', stroke: '#8a4f33', 'stroke-opacity': '.10', 'stroke-width': '2', 'stroke-linecap': 'round',
+                       d: line([P(a.E.x + d2.x * .15 + 1.6, a.E.y + d2.y * .15 + 3), P(a.E.x + d2.x * .85 + 1, a.E.y + d2.y * .85 + 2.2)]) }, fg);
+        });
+
+        /* tronco: ombros, busto, cintura marcada e quadril */
+        const body = mk('g', {}, upper);
+        body.innerHTML =
+          '<path fill="url(#hmSkin)" d="M121.5,96 C121.5,107 119,112.5 110,115.5 C100,118 93.5,121 92.5,129 C92,137 97,141 100,146 C99,154 100.5,162 104,170 C107,177 109,183 108,190 C106,202 99,210 98,222 L106,244 L150,244 L158,222 C157,210 150,202 148,190 C147,183 149,177 152,170 C155.5,162 157,154 156,146 C159,141 164,137 163.5,129 C162.5,121 156,118 146,115.5 C137,112.5 134.5,107 134.5,96 Z"/>' +
+          /* volume: sombra lateral, sob o busto e linha do abdômen */
+          '<path fill="#8a4f33" opacity=".20" d="M156,146 C157,154 155.5,162 152,170 C149,177 147,183 148,190 C150,202 157,210 158,222 L150,244 L146,244 C148,226 143,206 141,192 C140,182 144,168 147,158 C149,152 152,148 156,146 Z"/>' +
+          '<path fill="#fff" opacity=".13" d="M100,146 C99,154 100.5,162 104,170 C107,177 109,183 108,190 C106.5,199 101.5,206 99.5,214 C106,206 112,198 113.5,190 C114.5,181 110,172 107.5,164 C105.5,157 104,151 100,146 Z"/>' +
+          '<path fill="#8a4f33" opacity=".10" d="M103,160 C110,167 120,168 128,163 C136,168 146,167 153,160 C152,166 150,171 148,176 C140,171 134,170 128,172 C122,170 116,171 108,176 C106,171 104,166 103,160 Z"/>' +
+          '<path d="M128,176 C127.4,184 127.6,190 128,195" stroke="#8a4f33" stroke-opacity=".22" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+          '<path d="M126.6,199.6 Q128,202.6 129.6,199.6" stroke="#7a4129" stroke-opacity=".55" stroke-width="1.1" fill="none" stroke-linecap="round"/>' +
+          /* pescoço, sombra do queixo e clavículas */
+          '<path fill="#8a4f33" opacity=".26" d="M121.5,98 C124,105 132,105 134.5,98 L134.5,103 C132,110 124,110 121.5,103 Z"/>' +
+          '<path d="M104,121.5 C111,119.5 118,120.5 124,123.5 M152,121.5 C145,119.5 138,120.5 132,123.5" stroke="#8a4f33" stroke-opacity=".30" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+          /* top de conchas douradas */
+          '<g class="hm-top">' +
+            '<path d="M106,138 C112,131 122,128 127,121 M150,138 C144,131 134,128 129,121" stroke="#c9a050" stroke-width=".9" fill="none" opacity=".85"/>' +
+            '<path fill="url(#hmGold)" d="M101,146 C101,135 109,130.5 115.5,130.5 C122,130.5 127.5,136 127,146 C126.5,156 120,161.5 114,161.5 C107,161.5 101,155.5 101,146 Z"/>' +
+            '<path fill="url(#hmGold)" d="M129,146 C128.5,136 134,130.5 140.5,130.5 C147,130.5 155,135 155,146 C155,155.5 149,161.5 142,161.5 C136,161.5 129.5,156 129,146 Z"/>' +
+            '<path d="M114,160 L114.6,133 M114,160 L108,134.5 M114,160 L121,134.5 M114,160 L103.5,141 M114,160 L125.5,141 M142,160 L141.4,133 M142,160 L148,134.5 M142,160 L135,134.5 M142,160 L152.5,141 M142,160 L130.5,141" stroke="#fff" stroke-opacity=".42" stroke-width=".8" fill="none"/>' +
+            '<path d="M103,151 C106,159 112,161.5 114,161.5 M153,151 C150,159 144,161.5 142,161.5" stroke="#7a5a22" stroke-opacity=".45" stroke-width="1" fill="none"/>' +
+            '<circle cx="128" cy="147" r="2" fill="#fdf0f3" stroke="#edd9a3" stroke-width=".6"/>' +
+          '</g>' +
+          /* colar de pérolas */
+          '<g fill="#fdf0f3" stroke="#edd9a3" stroke-width=".5"><circle cx="117" cy="112.5" r="1.5"/><circle cx="120.2" cy="115" r="1.6"/><circle cx="124" cy="116.6" r="1.7"/><circle cx="128" cy="117.2" r="1.9"/><circle cx="132" cy="116.6" r="1.7"/><circle cx="135.8" cy="115" r="1.6"/><circle cx="139" cy="112.5" r="1.5"/></g>';
+
+        /* cabeça */
+        const head = mk('g', { 'data-k': 'head' }, upper);
+        head.innerHTML =
+          '<path fill="url(#hmSkin)" d="M109.5,68 C109,52 118,45 128.5,45 C139,45 147.5,52 147,68 C146.8,79 144,88.5 138,95.5 C134.5,99.6 131.5,102 128.5,102 C125.5,102 122.4,99.6 118.8,95.5 C112.6,88.5 109.8,79 109.5,68 Z"/>' +
+          '<path fill="#8a4f33" opacity=".15" d="M147,68 C146.8,79 144,88.5 138,95.5 C134.5,99.6 131.5,102 128.5,102 C134,98 139,90 141.5,81 C143,75 144.5,70 147,68 Z"/>' +
+          '<ellipse cx="116.5" cy="85" rx="6.5" ry="4.6" fill="url(#hmBlush)"/><ellipse cx="140" cy="85" rx="6.5" ry="4.6" fill="url(#hmBlush)"/>' +
+          /* olhos (abertura animada para piscar) */
+          '<g class="hm-eyes" data-k="eyes">' +
+            '<path fill="#fffaf6" d="M114.2,75.6 Q119,71.2 124,75.2 Q119.2,78.6 114.2,75.6 Z M133,75.2 Q138,71.2 142.8,75.6 Q137.8,78.6 133,75.2 Z"/>' +
+            '<g data-k="iris"><circle cx="119.3" cy="75" r="2.7" fill="#5b3420"/><circle cx="137.9" cy="75" r="2.7" fill="#5b3420"/>' +
+            '<circle cx="119.3" cy="75" r="1.3" fill="#24100a"/><circle cx="137.9" cy="75" r="1.3" fill="#24100a"/>' +
+            '<circle cx="120.3" cy="74" r=".75" fill="#fff"/><circle cx="138.9" cy="74" r=".75" fill="#fff"/></g>' +
+          '</g>' +
+          '<g data-k="lids" stroke="#3a1a14" fill="none" stroke-linecap="round">' +
+            '<path d="M113.2,75.9 Q118.8,70.2 124.4,75" stroke-width="1.5"/><path d="M132.6,75 Q138.2,70.2 143.8,75.9" stroke-width="1.5"/>' +
+            '<path d="M113.4,75.7 L111.6,74.2 M143.6,75.7 L145.4,74.2" stroke-width="1"/>' +
+          '</g>' +
+          '<path d="M112.4,68.6 Q118.4,64.6 125,67.6 M132,67.6 Q138.6,64.6 144.6,68.6" stroke="#4a2018" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".85"/>' +
+          /* nariz e boca */
+          '<path d="M127.4,78 C126.4,82 125.6,84.6 126.6,86.4 C127.6,87.6 129.6,87.6 130.8,86.6" stroke="#8a4f33" stroke-opacity=".55" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+          '<path fill="#a34a55" d="M122.2,92.2 C124.4,90.4 126.6,90 128.5,91 C130.4,90 132.6,90.4 134.8,92.2 C130.6,93.2 126.4,93.2 122.2,92.2 Z"/>' +
+          '<path fill="#c4737e" d="M122.2,92.2 C126.4,93.2 130.6,93.2 134.8,92.2 C133,96 130.6,97.2 128.5,97.2 C126.4,97.2 124,96 122.2,92.2 Z"/>' +
+          '<path d="M126.4,95.2 Q128.5,96 130.6,95.2" stroke="#fff" stroke-opacity=".45" stroke-width=".8" fill="none" stroke-linecap="round"/>' +
+          /* franja com risca lateral e adorno */
+          '<path fill="url(#hmHair)" d="M137,43 C124,38 108,46 106.5,66 C105.8,76 107.4,84 109.6,90 C110,79 113,68 121,60.5 C127,55 135,53 143.5,55 C142,50 140,45.6 137,43 Z"/>' +
+          '<path fill="url(#hmHair)" d="M137,43 C146,45.6 151.6,56 150.6,69 C150.2,78 148.4,85 146.2,90 C146.4,80 145.6,68 141.6,58.6 C140.4,53 139,47.4 137,43 Z"/>' +
+          '<path d="M134,46 C122,46 112,54 109.6,70 M139,46.6 C144.6,52 147.4,62 147.6,72" stroke="#edd9a3" stroke-opacity=".3" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="146.4" cy="57" r="4.6" fill="url(#hmGold)"/><circle cx="146.4" cy="57" r="1.7" fill="#fdf0f3"/>' +
+          '<path d="M150.4,54.6 C156,50.4 160,52.6 159,57 C156,58.6 152.6,58 150.4,54.6 Z" fill="url(#hmGold)" opacity=".92"/>';
+
+        /* cauda: 14 vértebras encadeadas (cada grupo gira sobre a junta anterior) */
+        let parent = tailG;
+        for (let i = 0; i < N; i++) {
+          const a = TAIL[i], b = TAIL[i + 1];
+          const g = mk('g', i > 1 ? { 'data-k': 't' + i } : {}, parent);
+          const e = edges([TAIL[Math.max(0, i - 1)], a, b, TAIL[Math.min(N, i + 2)]], [0, a.w, b.w, 0]);
+          const j = 1, A = [e.L[j], e.R[j]], B = [e.L[j + 1], e.R[j + 1]];
+          let d;
+          if (i === 0) {   /* cintura baixa em "V": transição orgânica entre pele e escamas */
+            d = 'M98,214 C109,216 121,222 128,231 C135,222 147,216 158,214 L' + f(B[0].x) + ',' + f(B[0].y) + ' L' + f(B[1].x) + ',' + f(B[1].y) + 'Z';
+          } else {
+            d = 'M' + f(A[0].x) + ',' + f(A[0].y) + ' L' + f(B[0].x) + ',' + f(B[0].y) + ' L' + f(B[1].x) + ',' + f(B[1].y) + ' L' + f(A[1].x) + ',' + f(A[1].y) + 'Z ' +
+                (i < 2 ? '' : 'M' + f(a.x - a.w) + ',' + f(a.y) + ' a' + f(a.w) + ',' + f(a.w) + ' 0 1,1 ' + f(a.w * 2) + ',0 a' + f(a.w) + ',' + f(a.w) + ' 0 1,1 ' + f(-a.w * 2) + ',0Z');
+          }
+          /* sombreamento cilíndrico por vértebra (luz à esquerda, sombra à direita) */
+          if (defs && !defs.querySelector('#hmCyl' + i)) {
+            const m0 = P((A[0].x + B[0].x) / 2, (A[0].y + B[0].y) / 2), m1 = P((A[1].x + B[1].x) / 2, (A[1].y + B[1].y) / 2);
+            const lg = mk('linearGradient', { id: 'hmCyl' + i, gradientUnits: 'userSpaceOnUse', x1: f(m1.x), y1: f(m1.y), x2: f(m0.x), y2: f(m0.y) }, defs);
+            lg.innerHTML = '<stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".24" stop-color="#fff" stop-opacity=".42"/>' +
+                           '<stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".56" stop-color="#5a1826" stop-opacity="0"/><stop offset="1" stop-color="#5a1826" stop-opacity=".42"/>';
+          }
+          mk('path', { d, fill: 'url(#hmTail)' }, g);
+          mk('path', { d, fill: 'url(#hmScale)' }, g);
+          mk('path', { d, fill: 'url(#hmCyl' + i + ')' }, g);
+          if (i === 0) {
+            mk('path', { d: 'M98,214 C109,216 121,222 128,231 C135,222 147,216 158,214', fill: 'none', stroke: '#edd9a3', 'stroke-width': '1.3', opacity: '.9' }, g);
+            /* escamas que "sobem" pela pele e somem aos poucos */
+            mk('path', { d: 'M102,210 q3.5,-4.5 7,0 M113,214.5 q3.5,-4.5 7,0 M136,214.5 q3.5,-4.5 7,0 M147,210 q3.5,-4.5 7,0 M107.5,205 q3,-4 6,0 M142.5,205 q3,-4 6,0',
+                         fill: 'none', stroke: '#c9a050', 'stroke-width': '1', 'stroke-opacity': '.55', 'stroke-linecap': 'round' }, g);
+            mk('path', { d: 'M101.5,200.5 q2.6,-3.4 5.2,0 M149.3,200.5 q2.6,-3.4 5.2,0', fill: 'none', stroke: '#c9a050', 'stroke-width': '.9', 'stroke-opacity': '.3', 'stroke-linecap': 'round' }, g);
+          }
+          HIPFIN.forEach((h, k) => { if (h.seg === i) g.insertBefore(mk('path', { 'data-k': 'hf' + k, fill: 'url(#hmFinS)', opacity: '.8' }), g.firstChild); });
+          parent = g;
+        }
+        FLUKE.forEach((l, k) => {
+          mk('path', { 'data-k': 'fl' + k, fill: 'url(#hmFin)' }, parent);
+          mk('path', { 'data-k': 'flr' + k, fill: 'none', stroke: '#fff', 'stroke-opacity': '.45', 'stroke-width': '.9', 'stroke-linecap': 'round' }, parent);
+        });
+
+        /* mechas da frente */
+        FRONT.forEach((l, i) => mk('path', { 'data-k': 'f' + i, fill: 'url(#hmHair)' }, hairF));
+        return rig;
+      }
+
+      /* liga um <svg> já construído (original ou clone) ao animador */
+      function bind(svg) {
+        const map = {};
+        svg.querySelectorAll('[data-k]').forEach(e => { map[e.getAttribute('data-k')] = e; });
+        map.rig = svg.querySelector('.hm-rig'); map.hairB = svg.querySelector('.hm-hair-b');
+        map.hairF = svg.querySelector('.hm-hair-f'); map.upper = svg.querySelector('.hm-upper');
+        return { svg, map, active: true };
+      }
+
+      /* ---------- animação ---------- */
+      const insts = [];
+      let ph = 0, last = 0, raf = 0, clock = 0, nextBlink = 2.2, blinkAt = -9, bx = 0, vx = 0;
+      let sv = 0, sp = 0, frameCb = null;              /* nado: velocidade lateral (-1..1) e seu módulo */
+      let kick = 0, turn = 0;                          /* força da batida (0..1) e giro do corpo (graus/s) */
+      const beat = { thrust: 0, sway: 0 };             /* devolvido à trajetória: impulso e recuo de cada batida */
+      const gaze = { x: 0, y: 0, tx: 0, ty: 0 };      /* para onde ela olha (-1..1), segue o cursor */
+      const S = Math.sin;
+      const out = {};                                   /* chave → [atributo, valor] do quadro atual */
+      const rot = (a, p) => 'rotate(' + f(a) + ' ' + p.x + ' ' + p.y + ')';
+
+      function pose(t, dt) {
+        /* ritmo e força variam devagar: a batida nunca se repete igual */
+        /* PROPULSÃO: a cadência acompanha a velocidade do nado (≈3,9 s parada → ≈1,5 s em cruzeiro) */
+        ph += dt * (TAU / 3.9) * (1 + .20 * S(t * .31) + .10 * S(t * .13 + 2)) * (1 + 1.6 * kick);
+        const amp = (.78 + .17 * S(t * .21 + 1) + .11 * S(t * .37)) * (1 + .15 * kick * S(ph * .29 + 1));   /* cada batida sai um pouco diferente */
+        const breath = S(t * TAU / 4.4);
+        const k = .42 - .19 * kick;                      /* nadando, a onda fica mais longa: batida de corpo inteiro */
+        const tipPh = ph - (N - 1) * k;                  /* fase da ponta da cauda */
+        beat.thrust = kick * S(2 * tipPh + .9);          /* dois impulsos por ciclo (ida e volta da cauda) */
+        beat.sway   = kick * amp * S(ph + 1.9);          /* recuo do corpo, oposto à cauda */
+
+        /* corpo inteiro: flutua, e reage ao impulso da cauda */
+        const nbx = 3.2 * amp * S(ph + .6);
+        vx += ((nbx - bx) / Math.max(dt, .016) - vx) * .2; bx = nbx;
+        const by = -5 * S(t * TAU / 6.6) - 1.8 * amp * S(ph * 2 + .4);
+        const bodyRot = (1.5 + 2.6 * kick) * amp * S(ph + 1.9) + .7 * S(t * .23);   /* quadril reage à batida */
+        out.rig = ['transform', 'translate(' + f(bx) + ' ' + f(by) + ') ' + rot(bodyRot, HIP)];
+
+        /* tronco: postura que muda aos poucos + respiração (expande e sobe de leve) */
+        const upRot = -(1.9 + 2.4 * kick) * amp * S(ph + .5) + 1.3 * S(t * .27 + .8) + .6 * S(t * .11) - sv * 6;   /* arqueia na direção do nado */
+        const upT = 'translate(128 222) rotate(' + f(upRot) + ') scale(' + (1 + .012 * breath).toFixed(4) + ' ' + (1 + .008 * breath).toFixed(4) + ') translate(-128 -222)';
+        out.upper = ['transform', upT];
+        /* cabeça: compensa o balanço do corpo e olha devagar ao redor */
+        gaze.x += (gaze.tx - gaze.x) * Math.min(1, dt * 3.2); gaze.y += (gaze.ty - gaze.y) * Math.min(1, dt * 3.2);
+        const headRot = -5 - upRot * .55 - bodyRot * .4 + 2.4 * S(t * .43 + 1) + 1.4 * S(t * .19) + gaze.x * 2.6 - sv * 14;   /* mantém o rosto erguido */
+        const headT = rot(headRot, NECK);
+        out.head = ['transform', headT];
+        out.hairB = ['transform', upT + ' ' + headT];
+        out.hairF = ['transform', upT + ' ' + headT];
+
+        /* piscadas naturais (às vezes duplas) e olhar que se desloca */
+        if (t > nextBlink) { blinkAt = t; nextBlink = t + (Math.random() < .22 ? .32 : 2.4 + Math.random() * 3.8); }
+        const b = (t - blinkAt) / .17, open = b >= 0 && b <= 1 ? 1 - S(b * Math.PI) * .94 : 1;
+        out.eyes = ['transform', 'translate(0 ' + f(75.4 * (1 - open)) + ') scale(1 ' + open.toFixed(3) + ')'];
+        out.lids = ['transform', 'translate(0 ' + f((1 - open) * 2.3) + ')'];
+        out.iris = ['transform', 'translate(' + f(.55 * S(t * .37 + 2) + .25 * S(t * .9) + gaze.x * 1.1) + ' ' + f(.25 * S(t * .29) + gaze.y * .55) + ')'];
+
+        /* braços: ombro, cotovelo e punho com atraso entre si */
+        ARMS.forEach((a, i) => {
+          const w = t * a.sp + a.ph, m = .8 + .2 * S(t * .17 + i * 2);
+          out['arm' + i]  = ['transform', 'translate(0 ' + f(-.7 * breath + 1.5 * kick * amp * S(ph + .3 + i * Math.PI)) + ') ' + rot(a.sign * (5 * m * (1 + .6 * sp) * S(w) + 2 * S(t * .31 + i) + sp * (sv * (i ? 1 : -1) > 0 ? 20 : -19) + 7.5 * kick * amp * S(ph - .9 + i * 1.3)) - upRot * .3, a.S)];   /* braço da frente avança, o de trás recolhe */
+          out['fore' + i] = ['transform', rot(a.sign * (8.5 * m * S(w - .8) + 8.5 * kick * amp * S(ph - 1.6 + i * 1.3)), a.E)];   /* braços acompanham a braçada */
+          out['hand' + i] = ['transform', rot(a.sign * 12 * m * S(w - 1.6) + 3 * S(t * 1.1 + i), a.W)];
+        });
+
+        /* cauda: onda que nasce no quadril e cresce até a ponta */
+        const drift = .55 * S(t * .12 + .5);
+        for (let i = 2; i < N; i++) {
+          const u = i / (N - 1);
+          /* amplitude por vértebra cresce do quadril à ponta; a batida de nado é bem mais ampla */
+          const A = .9 + 3.5 * Math.pow(u, 1.25) + kick * (1.5 + 9.5 * Math.pow(u, 1.5));
+          out['t' + i] = ['transform', rot(amp * A * S(ph - i * k)
+                         + drift * u + 2.7 * sp          /* alonga para trás ao nadar */
+                         - turn * .11 * u, TAIL[i])];    /* na curva, a cauda chega depois do corpo */
+        }
+        /* nadadeiras: movimento próprio, atrasado em relação à cauda */
+        const fin = (o, base, a0, a1) => {
+          const offs = [];
+          for (let j = 0; j < o.rest.length - 1; j++) offs.push((j ? a1 : a0) * amp * (1 + 1.8 * kick) * S(base - o.lag - j * .62) - (j ? 0 : turn * .2) + (j ? 0 : 2.5 * o.dir * S(t * .5 + o.lag * 3)));
+          return fk(o.rest, offs);
+        };
+        FLUKE.forEach((l, i) => {
+          const p = fin(l, ph - N * k, 9, 6.5);
+          out['fl' + i] = ['d', ribbon(p, l.w)];
+          const e1 = edges(p, l.w.map(v => v * .45)), e2 = edges(p, l.w.map(v => v * .8));
+          out['flr' + i] = ['d', line(p) + line(e1.L) + line(e1.R) + line(e2.L.slice(0, -1)) + line(e2.R.slice(0, -1))];
+        });
+        HIPFIN.forEach((h, i) => { out['hf' + i] = ['d', ribbon(fin(h, ph - h.seg * k, 7, 6), h.w)]; });
+
+        /* cabelo: flutua em ondas e fica "para trás" quando o corpo se desloca */
+        const lock = (l, key, sway, drag) => {
+          const n = l.rest.length - 1, offs = [], m = .8 + .2 * S(t * .19 + l.ph * 2);
+          for (let j = 0; j < n; j++) {
+            const u = (j + 1) / n;
+            offs.push(sway * m * Math.pow(u, .9) * S(t * (TAU / 5.2) * l.sp - j * .78 + l.ph) + .8 * S(t * .23 + l.ph) * u - vx * drag * u + sv * drag * 20 * u + kick * amp * drag * 14 * u * S(ph - 1.2 - j * .6));   /* cabelo fica para trás */
+          }
+          const p = fk(l.rest, offs);
+          out[key] = ['d', ribbon(p, l.w)];
+          return p;
+        };
+        LOCKS.forEach((l, i) => { const p = lock(l, 'b' + i, 5.2, .22); out['bh' + i] = ['d', line(p.slice(0, -1))]; });
+        FRONT.forEach((l, i) => lock(l, 'f' + i, 3.4, .12));
+      }
+
+      function paint() {
+        for (let n = 0; n < insts.length; n++) {
+          const it = insts[n]; if (!it.active) continue;
+          for (const key in out) { const e = it.map[key]; if (e) e.setAttribute(out[key][0], out[key][1]); }
+        }
+      }
+      function tick(now) {
+        raf = 0;
+        const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
+        if (frameCb) frameCb(clock, dt);
+        pose(clock, dt); paint();
+        if (canRun()) raf = requestAnimationFrame(tick);
+      }
+      const canRun = () => !reduce && !document.hidden && insts.some(i => i.active);
+      function loop() {                                 /* (re)inicia após pausa, sem salto no tempo */
+        if (raf || !canRun()) return;
+        last = performance.now(); raf = requestAnimationFrame(tick);
+      }
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.addEventListener('visibilitychange', loop);
+
+      return {
+        build,
+        look(x, y) { gaze.tx = x; gaze.ty = y; },
+        swim(v, power, spin) { sv = v; sp = Math.abs(v); kick = power || 0; turn = spin || 0; return beat; },
+        onFrame(fn) { frameCb = fn; },
+        add(svg) { const it = bind(svg); insts.push(it); pose(clock, .016); paint(); loop(); return it; },
+        setActive(it, on) { if (it) { it.active = on; loop(); } },
+        remove(it) { const i = insts.indexOf(it); if (i >= 0) insts.splice(i, 1); }
+      };
+    })();
+    const sereia = { hero: null, pl: null, shadow: null };   /* instâncias da sereia */
+
     /* ===== PRELOADER ===== */
     (function() {
       const fill   = document.getElementById('pl-fill');
@@ -2244,47 +2699,20 @@
         sparks.appendChild(s);
       }
 
-      /* clona a sereia do hero para o loading (um único desenho no HTML) */
+      /* monta a sereia uma única vez (hero) e clona para o loading */
       const srcSvg = document.querySelector('.hero-mermaid .hm-svg');
       const stage  = loader.querySelector('.pl-mermaid-stage');
-      if (srcSvg && stage) {
-        const c = srcSvg.cloneNode(true);
-        c.classList.replace('hm-svg', 'pl-mermaid-swim');
-        c.querySelectorAll('defs').forEach(d => d.remove());
-
-        /* tom de pele morena — aplicado só na sereia do loading (o hero permanece igual) */
-        const NS = 'http://www.w3.org/2000/svg';
-
-        /* proporção do tronco (somente no loading): barriga mais curta, cintura marcada
-           e quadril natural — a cauda sobe junto para encaixar no novo tronco */
-        const torso   = c.querySelector('path[d^="M96,130"]');
-        const hipLine = c.querySelector('path[d^="M106,272"]');
-        const tail    = c.querySelector('.hm-t1');
-        if (torso && hipLine && tail) {
-          torso.setAttribute('d',
-            'M96,130 C104,124 112,122 120,122 C130,122 140,124 148,130 ' +
-            'C152,146 149,164 141,182 C139,192 139,200 142,208 ' +
-            'C148,220 156,232 150,246 C140,258 116,258 106,246 ' +
-            'C102,232 108,220 112,208 C114,198 112,190 108,178 ' +
-            'C101,162 97,148 96,130 Z');
-          hipLine.setAttribute('d', 'M106,246 C116,258 140,258 150,246');
-          const lift = document.createElementNS(NS, 'g');
-          lift.setAttribute('transform', 'translate(0,-28)');
-          tail.parentNode.insertBefore(lift, tail);
-          lift.appendChild(tail);
+      if (srcSvg) {
+        Mermaid.build(srcSvg);
+        sereia.hero = Mermaid.add(srcSvg);
+        Mermaid.setActive(sereia.hero, false);          /* o hero só anima quando a cortina sobe */
+        if (stage) {
+          const c = srcSvg.cloneNode(true);
+          c.classList.replace('hm-svg', 'pl-mermaid-swim');
+          c.querySelectorAll('defs').forEach(d => d.remove());
+          stage.appendChild(c);
+          sereia.pl = Mermaid.add(c);
         }
-        const skinDefs = document.createElementNS(NS, 'defs');
-        skinDefs.innerHTML =
-          '<linearGradient id="plSkin" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0" stop-color="#e3b793"/><stop offset=".7" stop-color="#cf9873"/><stop offset="1" stop-color="#b57b58"/>' +
-          '</linearGradient>' +
-          '<radialGradient id="plBlush"><stop offset="0" stop-color="#c4737e" stop-opacity=".5"/><stop offset="1" stop-color="#c4737e" stop-opacity="0"/></radialGradient>';
-        c.insertBefore(skinDefs, c.firstChild);
-        c.querySelectorAll('[fill="url(#hmSkin)"]').forEach(el => el.setAttribute('fill', 'url(#plSkin)'));
-        c.querySelectorAll('[fill="url(#hmBlush)"]').forEach(el => el.setAttribute('fill', 'url(#plBlush)'));
-        c.querySelectorAll('[stroke="#f8dde3"]').forEach(el => el.setAttribute('stroke', '#d3a07b'));
-        c.querySelectorAll('path[fill="#f8dde3"]').forEach(el => el.setAttribute('fill', '#d3a07b'));
-        stage.appendChild(c);
       }
 
       /* progresso atrelado ao carregamento real (load + fontes),
@@ -2322,6 +2750,7 @@
 
       function exitPreloader() {
         root.classList.remove('is-loading');   /* hero começa a animar junto com a cortina */
+        Mermaid.setActive(sereia.hero, true);
         loader.classList.add('exit');
         loader.addEventListener('animationend', function done(e) {
           if (e.animationName !== 'curtainUp') return;
@@ -2329,7 +2758,7 @@
           loader.classList.add('hidden');
           revealElements();
           spawnParticles();
-          setTimeout(() => loader.remove(), 1000);   /* libera as animações do loading */
+          setTimeout(() => { loader.remove(); Mermaid.remove(sereia.pl); Mermaid.remove(sereia.shadow); }, 1000);   /* libera as animações do loading */
         });
       }
     })();
@@ -2441,7 +2870,8 @@
     /* ===== SMOOTH SCROLL ===== */
     document.querySelectorAll('a[href^="#"]').forEach(a => {
       a.addEventListener('click', e => {
-        const target = document.querySelector(a.getAttribute('href'));
+        const id = a.getAttribute('href');
+        const target = id.length > 1 ? document.querySelector(id) : null;
         if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
     });
@@ -2467,6 +2897,7 @@
         back.querySelectorAll('defs').forEach(d => d.remove());
         back.setAttribute('aria-hidden', 'true');
         stage.insertBefore(back, front);
+        sereia.shadow = Mermaid.add(back);
 
         let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
         const tick = () => {
@@ -2498,7 +2929,9 @@
         }
         const bg = hero.querySelector('.hero-bg'), lines = hero.querySelector('.hero-lines'),
               parts = document.getElementById('hero-particles'),
-              content = hero.querySelector('.hero-content'), brand = hero.querySelector('.brand-wrap');
+              content = hero.querySelector('.hero-content'), brand = hero.querySelector('.brand-wrap'),
+              aurora = hero.querySelector('.hero-aurora'), spot = hero.querySelector('.hero-spot');
+        let heroW = hero.offsetWidth;
         let mx = 0, my = 0, cx = 0, cy = 0, sy = 0, lastSy = -1, heroH = hero.offsetHeight, visible = true, raf = 0;
 
         const render = () => {
@@ -2510,6 +2943,9 @@
           lines.style.transform   = `translate3d(${(-cx * 22).toFixed(2)}px,${(-cy * 16 + sy * .10).toFixed(2)}px,0)`;
           parts.style.transform   = `translate3d(${(cx * 30).toFixed(2)}px,${(cy * 22 + sy * .28).toFixed(2)}px,0) scale(1.1)`;
           content.style.transform = `translate3d(0,${(sy * .12).toFixed(2)}px,0)`;
+          content.style.opacity   = Math.max(0, 1 - sy / heroH * 1.15).toFixed(3);
+          if (aurora) aurora.style.transform = `translate3d(${(-cx * 26).toFixed(2)}px,${(-cy * 18 + sy * .14).toFixed(2)}px,0)`;
+          if (spot)   spot.style.transform   = `translate3d(${((cx * .5 + .5) * heroW).toFixed(1)}px,${((cy * .5 + .5) * heroH).toFixed(1)}px,0)`;
           brand.style.transform   = `rotateX(${(-cy * 4).toFixed(2)}deg) rotateY(${(cx * 6).toFixed(2)}deg)`;
           if (mm) mm.style.transform = `perspective(900px) rotateY(${(cx * 7).toFixed(2)}deg) rotateX(${(-cy * 3).toFixed(2)}deg) translate3d(${(cx * 16).toFixed(2)}px,${(cy * 10 + sy * .16).toFixed(2)}px,0)`;
           lastSy = sy;
@@ -2520,19 +2956,26 @@
         new IntersectionObserver(([en]) => {
           visible = en.isIntersecting;
           hero.classList.toggle('is-offscreen', !visible);
+          Mermaid.setActive(sereia.hero, visible && !document.documentElement.classList.contains('is-loading'));
           if (visible) schedule();
         }).observe(hero);
         addEventListener('scroll', () => { if (scrollY !== lastSy) schedule(); }, { passive: true });
-        addEventListener('resize', () => { heroH = hero.offsetHeight; schedule(); }, { passive: true });
+        addEventListener('resize', () => { heroH = hero.offsetHeight; heroW = hero.offsetWidth; schedule(); }, { passive: true });
 
         if (finePointer) {
           hero.addEventListener('pointermove', e => {
             const r = hero.getBoundingClientRect();
             mx = clamp(((e.clientX - r.left) / r.width - .5) * 2, -1, 1);
             my = clamp(((e.clientY - r.top) / r.height - .5) * 2, -1, 1);
+            hero.classList.add('spot-on');
+            if (sereia.hero) {                       /* a sereia acompanha o cursor com o olhar */
+              const h = sereia.hero.svg.getBoundingClientRect();
+              Mermaid.look(clamp((e.clientX - (h.left + h.width * .4)) / (innerWidth * .45), -1, 1),
+                           clamp((e.clientY - (h.top + h.height * .14)) / (innerHeight * .5), -1, 1));
+            }
             schedule();
           }, { passive: true });
-          hero.addEventListener('pointerleave', () => { mx = my = 0; schedule(); });
+          hero.addEventListener('pointerleave', () => { mx = my = 0; hero.classList.remove('spot-on'); Mermaid.look(0, 0); schedule(); });
         }
       })();
 
@@ -2551,6 +2994,8 @@
             card.style.setProperty('--rx', ((.5 - y) * 2 * MAX).toFixed(2) + 'deg');
             card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
             card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+            card.style.setProperty('--px', ((x - .5) * 2).toFixed(3));
+            card.style.setProperty('--py', ((y - .5) * 2).toFixed(3));
           };
           card.addEventListener('pointerenter', () => card.classList.add('tilting'));
           card.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
@@ -2619,6 +3064,141 @@
         b.appendChild(s);
         s.addEventListener('animationend', () => s.remove(), { once: true });
       }, { passive: true });
+    })();
+
+    /* ===== NADO LATERAL: a sereia atravessa o hero, faz a curva e volta =====
+       Percurso contínuo (sem saltos): nas laterais ela fica ereta, de frente; ao partir,
+       inclina o corpo na direção do nado, alonga a cauda e bate mais forte; ao cruzar a
+       área do título afasta-se em profundidade (menor e translúcida) para não disputar
+       a leitura. Só transform/opacity no contêiner; o corpo reage via Mermaid.swim(). */
+    (function Swim() {
+      'use strict';
+      const hero = document.getElementById('hero');
+      const box  = hero && hero.querySelector('.hero-mermaid-swim');
+      if (!box) return;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const K = .1, TAU = Math.PI * 2;
+      const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      let W = 0, H = 0, figH = 0, A = 0, xc = 0, lean = 0, period = 30, deep = true;
+      let th = Math.PI / 2;                              /* começa à direita, ereta (como no loading) */
+      let beat = { thrust: 0, sway: 0 }, lastLean = 0, spin = 0, power = 0;
+
+      function measure() {
+        W = hero.offsetWidth; H = hero.offsetHeight; figH = box.offsetHeight;
+        if (W > 1100) {            /* desktop: de uma margem à outra, passando por trás do título */
+          A = Math.max(120, W / 2 - figH * .45); xc = 0; deep = true; period = 30;
+        } else if (W > 600) {      /* tablet: percurso amplo, sempre como silhueta de fundo */
+          A = W / 2 - figH * .30; xc = 0; deep = false; period = 26;
+        } else {                   /* celular: percurso lateral menor */
+          A = W * .30; xc = W * .08; deep = false; period = 20;
+        }
+        lean = Math.min(60, Math.max(24, A / 7));       /* inclinação proporcional ao trecho percorrido */
+      }
+      function place() {
+        const s = Math.sin(th), c = Math.cos(th);
+        const x = xc + A * (s + K * Math.sin(3 * th)) / (1 - K);
+        const vel = (c + 3 * K * Math.cos(3 * th)) / (1 + 3 * K);            /* -1..1 */
+        const v = Math.tanh(2 * vel) / Math.tanh(2);
+        const side = deep ? smooth(.46, .94, Math.abs(x - xc) / A) : .55 + .45 * Math.abs(s);
+        const y = -figH * .05 * (1 - Math.abs(v))                 /* sobe um pouco ao fazer a curva */
+                + H * (deep ? .05 : .03) * v                      /* ida mais baixa, volta mais alta */
+                + figH * .022 * Math.sin(th * 5 + .6);            /* flutuação */
+        const sc = deep ? .62 + .38 * side : .84 + .16 * side;
+        /* recuo da batida: o corpo balança e oscila de leve, perpendicular ao avanço */
+        const yaw = v * lean + 3.8 * beat.sway, heave = figH * .020 * beat.sway * sc;
+        const a = v * lean * Math.PI / 180;
+        box.style.transform = 'translate3d(' + (x + heave * Math.cos(a)).toFixed(1) + 'px,' + (y + heave * Math.sin(a)).toFixed(1) + 'px,0) rotate(' + yaw.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        power = Math.abs(v) * (.82 + .18 * lean / 60);   /* no celular a batida continua bem visível */
+        box.style.opacity = deep ? (.34 + .66 * side).toFixed(3) : '1';
+        return v * lean / 60;
+      }
+      measure(); place();
+      addEventListener('resize', () => { measure(); place(); }, { passive: true });
+      if (reduce) return;                                /* movimento reduzido: fica parada na lateral */
+      Mermaid.onFrame((t, dt) => {
+        if (!sereia.hero || !sereia.hero.active) return;  /* só nada com o hero visível e após o loading */
+        th = (th + dt * TAU / period * (1 + .25 * beat.thrust)) % TAU;   /* cada batida empurra o corpo para a frente */
+        const lv = place() * 60;
+        spin += ((lv - lastLean) / Math.max(dt, .008) - spin) * Math.min(1, dt * 4); lastLean = lv;
+        beat = Mermaid.swim(lv / 60, power, spin);
+      });
+    })();
+
+    /* ===== CAMADA VIVA: direções de entrada, luz das seções e botões magnéticos ===== */
+    (function Viva() {
+      'use strict';
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      /* blocos lado a lado entram de lados opostos */
+      [['.local-info', 'left'], ['.map-visual', 'right'],
+       ['.benefits-header > .reveal:first-child', 'left'], ['.benefits-header > .section-body', 'right']]
+        .forEach(([sel, dir]) => document.querySelectorAll(sel).forEach(el => { el.dataset.rv = dir; }));
+      if (reduce) return;
+
+      /* hero: bokeh rosado e cintilações ✦ (poucos elementos, só transform/opacity) */
+      (function sparkle() {
+        const box = document.getElementById('hero-particles'), brand = document.querySelector('.brand-wrap');
+        if (!box) return;
+        const small = innerWidth < 600, rnd = (a, b) => a + Math.random() * (b - a);
+        for (let i = 0; i < (small ? 5 : 9); i++) {
+          const k = document.createElement('span'), sz = rnd(14, small ? 34 : 54);
+          k.className = 'hk';
+          k.style.cssText = 'left:' + rnd(2, 96).toFixed(1) + '%;top:' + rnd(45, 100).toFixed(1) + '%;width:' + sz.toFixed(0) + 'px;height:' + sz.toFixed(0) + 'px;--dx:' + rnd(-40, 40).toFixed(0) +
+                            'px;animation-duration:' + rnd(13, 24).toFixed(1) + 's;animation-delay:-' + rnd(0, 20).toFixed(1) + 's';
+          box.appendChild(k);
+        }
+        const star = (parent, x, y, sz, gold, delay) => {
+          const e = document.createElement('span');
+          e.className = 'hs'; e.textContent = '✦'; e.setAttribute('aria-hidden', 'true');
+          e.style.cssText = 'left:' + x + '%;top:' + y + '%;font-size:' + sz + 'px;color:' + (gold ? '#d9b25e' : '#e0518a') + ';animation-delay:' + delay + 's;animation-duration:' + rnd(3.8, 6).toFixed(1) + 's';
+          parent.appendChild(e);
+        };
+        for (let i = 0; i < (small ? 6 : 12); i++) star(box, rnd(4, 95).toFixed(1), rnd(8, 88).toFixed(1), rnd(8, 15).toFixed(0), i % 2, rnd(0, 6).toFixed(1));
+        if (brand) [[-1, 14, 16, 0, 3.2], [99, 34, 13, 1, 4.4], [8, 80, 11, 1, 5.3], [93, 78, 15, 0, 3.9]].forEach(a => star(brand, a[0], a[1], a[2], a[3], a[4]));
+      })();
+
+      /* luz ambiente por seção, deslocada pela rolagem (só nas seções visíveis) */
+      const live = new Set();
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { live.add(e.target); e.target.classList.add('in-view'); } else live.delete(e.target);
+        schedule();
+      }));
+      document.querySelectorAll('.section').forEach((sec, i) => {
+        const g = document.createElement('span');
+        g.className = 'sec-glow' + (i % 2 ? ' is-left' : '');
+        g.setAttribute('aria-hidden', 'true');
+        sec.insertBefore(g, sec.firstChild);
+        const seam = document.createElement('span');     /* linha de luz que se desenha quando a seção entra */
+        seam.className = 'sec-seam'; seam.setAttribute('aria-hidden', 'true');
+        sec.insertBefore(seam, sec.firstChild);
+        sec._glow = g; sec._dir = i % 2 ? -1 : 1;
+        io.observe(sec);
+      });
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const vh = innerHeight;
+        live.forEach(sec => {
+          const r = sec.getBoundingClientRect();
+          const p = (vh - r.top) / (vh + r.height) - .5;            /* -.5 (entrando) … .5 (saindo) */
+          sec._glow.style.transform = 'translate3d(' + (p * 60 * sec._dir).toFixed(1) + 'px,' + (p * -220).toFixed(1) + 'px,0) scale(' + (1 + Math.abs(p) * .25).toFixed(3) + ')';
+        });
+      };
+      function schedule() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule, { passive: true });
+
+      /* botões principais: leve atração em direção ao cursor */
+      if (!fine) return;
+      document.querySelectorAll('.hero-actions .btn-primary, .hero-actions .btn-ghost, .cta-actions .btn-primary, .cta-actions .btn-ghost').forEach(b => {
+        b.addEventListener('pointermove', e => {
+          const r = b.getBoundingClientRect();
+          b.style.setProperty('--bx', (((e.clientX - r.left) / r.width - .5) * 8).toFixed(1) + 'px');
+          b.style.setProperty('--by', (((e.clientY - r.top) / r.height - .5) * 5).toFixed(1) + 'px');
+        }, { passive: true });
+        b.addEventListener('pointerleave', () => { b.style.removeProperty('--bx'); b.style.removeProperty('--by'); });
+      });
     })();
   </script>
 </body>
