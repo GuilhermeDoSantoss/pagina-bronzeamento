@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Encanto da Sereia</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bd3c6e"/>
+      <stop offset=".52" stop-color="#8c2449"/>
+      <stop offset="1" stop-color="#4f1529"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".34" r=".62">
+      <stop offset="0" stop-color="#f4a6c3" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#f4a6c3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbedc2"/><stop offset=".55" stop-color="#ebcd88"/><stop offset="1" stop-color="#d1a95a"/>
+    </linearGradient>
+    <clipPath id="tileclip"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <g clip-path="url(#tileclip)"><g transform="translate(256 250) scale(1.2) translate(-256 -262)">
+    <path d="M370.5 504.5C394.9 505.5 376.8 469.4 376.1 453.4C375.3 437.4 370.9 421.8 366.1 408.6C361.3 395.4 354.0 384.4 347.3 374.3C340.6 364.3 332.9 356.2 325.9 348.3C318.8 340.4 311.5 333.6 304.8 326.9C298.1 320.1 291.5 314.0 285.7 307.8C279.9 301.6 274.5 295.7 270.0 289.7C265.4 283.8 261.5 278.0 258.5 271.8C255.6 265.6 253.1 259.6 252.2 252.5C251.3 245.5 261.8 235.8 253.0 229.5C244.1 223.2 209.3 210.6 199.0 214.5C188.8 218.4 192.4 240.5 191.4 253.1C190.4 265.7 191.4 278.1 193.1 289.9C194.9 301.7 198.4 313.0 201.9 323.7C205.4 334.4 210.1 344.5 214.3 354.2C218.5 363.9 223.3 373.0 227.2 381.6C231.1 390.3 235.0 398.5 237.6 405.9C240.2 413.3 242.2 420.3 242.9 425.9C243.7 431.4 243.0 436.0 241.9 439.1C240.9 442.2 238.7 443.1 236.6 444.5C234.6 445.9 207.2 437.5 229.5 447.5C251.8 457.5 346.0 503.5 370.5 504.5Z" fill="url(#gold)"/>
+    <path transform="translate(224.8 226.8) rotate(7.5) scale(1.0)" d="M-24 10C-52 -14 -120 -36 -150 -96C-156 -108 -160 -120 -164 -138C-110 -126 -40 -104 0 -60C40 -108 104 -132 158 -138C146 -108 130 -84 106 -62C72 -32 44 -12 24 10Z" fill="url(#gold)"/>
+  </g></g>
+</svg>
