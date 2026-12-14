@@ -1532,6 +1532,175 @@
       .hero-actions .btn-primary::after, .cta-actions .btn-primary::after, .brand-orn-rose { animation: none !important; }
       .sec-seam { transform: scaleX(1); opacity: .75; }
     }
+
+    /* =====================================================================
+       CAMADA PREMIUM — navegação, onda do hero, cards, depoimentos e formulário
+       (mesma paleta; animações em transform/opacity; pausadas fora da tela)
+       ===================================================================== */
+
+    /* --- hero: botões chegam antes (conversão) e o CTA ganha um halo dourado único --- */
+    .hero-sub     { animation-delay: 1.35s; }
+    .hero-actions { animation-delay: 1.55s; }
+    .hero-actions .btn-primary { animation: ctaHalo 1.9s 2.3s ease-out 1; }   /* sem fill: o hover volta a mandar */
+    @keyframes ctaHalo {
+      0%   { box-shadow: 0 10px 30px rgba(207,61,116,.38), 0 0 0 0 rgba(237,217,163,.65); }
+      100% { box-shadow: 0 10px 30px rgba(207,61,116,.38), 0 0 0 22px rgba(237,217,163,0); }
+    }
+    /* onda na base do hero (continuidade com o loading) */
+    .hero-wave { position: absolute; left: 0; bottom: -1px; z-index: 1; width: 200%; height: clamp(34px, 6vw, 80px);
+                 pointer-events: none; animation: plDrift 26s linear infinite; }
+    .hero-wave.w2 { animation-duration: 38s; animation-direction: reverse; height: clamp(44px, 7.5vw, 96px); }
+    .hero.is-offscreen .hero-wave { animation-play-state: paused; }
+
+    /* --- navegação: links com sublinhado, seção ativa e menu mobile --- */
+    .nav-links { display: flex; gap: clamp(16px, 2.4vw, 34px); align-items: center; margin: 0 auto 0 clamp(24px, 4vw, 56px); }
+    .nav-links a {
+      position: relative; padding: 6px 0;
+      font-size: 13px; letter-spacing: .08em; color: var(--text-mid);
+      transition: color .4s ease;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+      background: linear-gradient(90deg, var(--rose-deep), var(--gold));
+      transform: scaleX(0); transform-origin: 100% 50%; transition: transform .6s var(--ease-out);
+    }
+    .nav-links a:hover, .nav-links a.is-active { color: var(--rose-accent); }
+    .nav-links a:hover::after, .nav-links a.is-active::after { transform: scaleX(1); transform-origin: 0 50%; }
+    .nav-links a:focus-visible, .nav-brand:focus-visible, .nav-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
+    .nav-toggle {
+      display: none; position: relative; width: 44px; height: 44px; margin-left: 10px; border-radius: 50%;
+      border: 1px solid rgba(207,61,116,.32); background: rgba(255,255,255,.55); cursor: pointer;
+      transition: background .4s ease, border-color .4s ease, transform .5s var(--ease-out);
+    }
+    .nav-toggle span {
+      position: absolute; left: 13px; right: 13px; height: 1.5px; border-radius: 2px; background: var(--rose-accent);
+      transition: transform .55s var(--ease-out), background .4s ease, top .55s var(--ease-out);
+    }
+    .nav-toggle span:nth-child(1) { top: 18px; } .nav-toggle span:nth-child(2) { top: 25px; }
+    html.menu-open .nav-toggle { background: rgba(255,255,255,.12); border-color: rgba(246,230,180,.6); }
+    html.menu-open .nav-toggle span { background: #f6e6b4; top: 21.5px; }
+    html.menu-open .nav-toggle span:nth-child(1) { transform: rotate(45deg); }
+    html.menu-open .nav-toggle span:nth-child(2) { transform: rotate(-45deg); }
+    html.menu-open nav, html.menu-open nav.scrolled { background: transparent; box-shadow: none; backdrop-filter: none; }
+    html.menu-open .nav-brand { color: #fff3f7; }
+    html.menu-open, html.menu-open body { overflow: hidden; }
+    html.menu-open .wa-float, html.menu-open .scroll-progress { opacity: 0; pointer-events: none; }
+
+    .menu-panel {
+      position: fixed; inset: 0; z-index: 99; visibility: hidden;
+      transform: translate3d(0, calc(-100% - 20vh), 0);   /* recolhido inteiro, inclusive a crista */
+      transition: transform .75s cubic-bezier(.7,0,.25,1), visibility 0s .75s;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(246,230,180,.32), transparent 70%),
+        linear-gradient(180deg, #cf3d74 0%, #a82a5a 55%, #7a2444 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .menu-panel .pl-crest { bottom: auto; top: calc(100% - 2px); transform: scaleY(-1); }   /* onda na borda inferior */
+    html.menu-open .menu-panel { visibility: visible; transform: translate3d(0,0,0); transition: transform .8s cubic-bezier(.22,1,.36,1), visibility 0s; }
+    .menu-inner { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .menu-inner a {
+      display: inline-flex; align-items: baseline; gap: 12px; padding: 8px 18px;
+      font-family: var(--ff-serif); font-style: italic; font-weight: 500; font-size: clamp(30px, 8vw, 44px);
+      color: #fff3f7; opacity: 0; transform: translate3d(0,18px,0);
+      transition: opacity .35s ease, transform .35s ease, color .3s ease;
+    }
+    .menu-inner a small { font-family: var(--ff-sans); font-style: normal; font-size: 11px; letter-spacing: .2em; color: #f6e6b4; opacity: .8; }
+    .menu-inner a.is-active, .menu-inner a:hover { color: #f6e6b4; }
+    .menu-inner a:focus-visible { outline: 1px solid #f6e6b4; outline-offset: 2px; border-radius: 8px; }
+    .menu-foot { margin-top: 22px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,243,247,.7); opacity: 0; transition: opacity .35s ease; }
+    html.menu-open .menu-inner a, html.menu-open .menu-foot {
+      opacity: 1; transform: none;
+      transition: opacity .7s ease, transform .9s var(--ease-out), color .3s ease;
+      transition-delay: calc(.28s + var(--i) * .06s);
+    }
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: inline-block; }
+      .nav-cta { margin-left: auto; }
+    }
+
+    /* --- serviços: borda dourada que acompanha o cursor, dica de agendamento --- */
+    .service-card, .review-card { position: relative; }
+    .service-card::before, .review-card::after { pointer-events: none; }
+    .service-card::before {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(246,230,180,.95), rgba(237,217,163,.25) 45%, transparent 70%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      opacity: 0; transition: opacity .5s ease;
+    }
+    .service-card:hover::before, .service-card:focus-visible::before { opacity: 1; }
+    .service-card:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+    .svc-hint {
+      display: inline-flex; align-items: center; gap: 6px; float: right; margin-top: 12px;
+      font-size: 12px; letter-spacing: .06em; color: var(--gold-light);
+      opacity: 0; transform: translate3d(-6px,0,0); transition: opacity .45s ease, transform .6s var(--ease-out);
+    }
+    .service-card:hover .svc-hint, .service-card:focus-visible .svc-hint { opacity: 1; transform: none; }
+    @media (hover: none) { .svc-hint { opacity: .75; transform: none; } }
+    .service-card-top { gap: 12px; }
+    .service-price { white-space: nowrap; }          /* preço nunca quebra em duas linhas */
+    .service-card:active { transform: scale(.985); transition-duration: .15s; }
+    .service-card.picked { animation: svcPicked .6s var(--ease-out); }
+    @keyframes svcPicked { 40% { box-shadow: 0 0 0 3px rgba(246,230,180,.55), 0 18px 44px rgba(0,0,0,.28); } }
+
+    /* --- depoimentos: aspas douradas e estrelas que acendem em sequência --- */
+    .review-card::before {
+      content: '\201D'; position: absolute; right: 20px; bottom: -14px;
+      font-family: var(--ff-serif); font-style: italic; font-weight: 600; font-size: 110px; line-height: 1;
+      color: rgba(201,160,80,.20); pointer-events: none;
+      transform: translate3d(0,14px,0) scale(.85); opacity: 0;
+      transition: opacity 1.2s ease .4s, transform 1.4s var(--ease-out) .4s;
+    }
+    .review-card.visible::before { opacity: 1; transform: none; }
+    .review-stars .st { display: inline-block; }
+    .review-card.reveal:not(.visible) .st { opacity: .2; transform: scale(.6); }
+    .review-card.visible .st { animation: starIn .7s var(--ease-out) backwards; animation-delay: calc(.35s + var(--i) * .09s); }
+    @keyframes starIn {
+      0%  { opacity: .2; transform: scale(.6); text-shadow: none; }
+      60% { opacity: 1; transform: scale(1.18); text-shadow: 0 0 12px rgba(237,217,163,.9); }
+      100%{ opacity: 1; transform: scale(1); text-shadow: none; }
+    }
+
+    /* --- FAQ: foco visível ao navegar por teclado --- */
+    .faq-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+
+    /* --- formulário de agendamento: foco, seleção e validação --- */
+    .modal:focus { outline: none; }
+    .form-row > label { transition: color .35s ease, transform .5s var(--ease-out); transform-origin: 0 50%; }
+    .form-row:focus-within > label { color: var(--rose-deep); transform: translate3d(2px,0,0); }
+    .form-row input, .form-row select, .form-row textarea { transition: border-color .35s ease, box-shadow .45s var(--ease-out), transform .45s var(--ease-out); }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+      transform: translate3d(0,-1px,0);
+      box-shadow: 0 0 0 3px rgba(207,61,116,.15), 0 10px 24px rgba(207,61,116,.10);
+    }
+    .check-item.checked { background: linear-gradient(135deg, rgba(207,61,116,.08), rgba(237,217,163,.22)); animation: checkPop .5s var(--ease-out); }
+    @keyframes checkPop { 0% { transform: scale(1); } 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    .svc-count {
+      min-height: 18px; margin-top: 10px; font-size: 12.5px; letter-spacing: .03em; color: var(--rose-accent);
+      opacity: 0; transform: translate3d(0,-4px,0); transition: opacity .4s ease, transform .5s var(--ease-out);
+    }
+    .svc-count.on { opacity: 1; transform: none; }
+    .svc-count::before { content: '✦ '; color: var(--gold); }
+    .form-row.is-invalid input, .form-row.is-invalid select { border-color: var(--rose-accent); box-shadow: 0 0 0 3px rgba(168,42,90,.14); }
+    .form-row.is-invalid { animation: fieldShake .42s ease; }
+    @keyframes fieldShake { 20% { transform: translate3d(-5px,0,0); } 45% { transform: translate3d(4px,0,0); } 70% { transform: translate3d(-2px,0,0); } 100% { transform: none; } }
+    .modal-submit::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(255,244,214,.45) 50%, transparent 70%);
+      transform: translate3d(-120%,0,0); transition: transform .9s var(--ease-out);
+    }
+    .modal-submit:hover::after { transform: translate3d(120%,0,0); }
+    .modal-submit:focus-visible, .modal-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    /* --- animações contínuas só quando a seção está na tela --- */
+    .local-section:not(.is-live) .map-pin-anim, .cta-final:not(.is-live)::before { animation-play-state: paused; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-wave, .hero-actions .btn-primary { animation: none !important; }
+      .review-card .st, .review-card::before { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .menu-panel, .menu-inner a { transition: none !important; }
+    }
 </style>
 </head>
 
@@ -1591,10 +1760,27 @@
   </div>
 
   <!-- NAV -->
-  <nav id="nav">
-    <div class="nav-brand">Encanto da Sereia</div>
+  <nav id="nav" aria-label="Navegação principal">
+    <a class="nav-brand" href="#hero">Encanto da Sereia</a>
+    <ul class="nav-links"><li><a href="#sobre">Sobre</a></li><li><a href="#servicos">Serviços</a></li><li><a href="#avaliacoes">Avaliações</a></li><li><a href="#faq">Dúvidas</a></li><li><a href="#localizacao">Localização</a></li></ul>
     <a href="#" class="nav-cta" id="nav-schedule">Agendar agora</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Abrir menu"><span></span><span></span></button>
   </nav>
+  <!-- menu mobile: "cortina de água" que desce com a crista dourada -->
+  <div class="menu-panel" id="menu-panel" aria-hidden="true">
+    <div class="menu-inner" role="navigation" aria-label="Menu">
+      <a href="#sobre" style="--i:0"><small>01</small>Sobre</a>
+      <a href="#servicos" style="--i:1"><small>02</small>Serviços</a>
+      <a href="#avaliacoes" style="--i:2"><small>03</small>Avaliações</a>
+      <a href="#faq" style="--i:3"><small>04</small>Dúvidas</a>
+      <a href="#localizacao" style="--i:4"><small>05</small>Localização</a>
+      <div class="menu-foot" style="--i:5">Campo Grande · Rio de Janeiro</div>
+    </div>
+    <svg class="pl-crest" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 112Q180 64 360 112T720 112T1080 112T1440 112T1800 112T2160 112T2520 112T2880 112V160H0Z" fill="#7a2444"/>
+      <path d="M0 112Q180 64 360 112T720 112T1080 112T1440 112T1800 112T2160 112T2520 112T2880 112" fill="none" stroke="#f6e6b4" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
 
   <!-- HERO -->
   <section class="hero" id="hero">
@@ -1687,6 +1873,9 @@
         <a href="https://wa.me/5521996093885?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20um%20bronzeamento" target="_blank" class="btn-ghost">Falar no WhatsApp</a>
       </div>
     </div>
+    <!-- ondas na base do hero (mesma linguagem do loading) -->
+    <svg class="hero-wave w2" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 46Q240 78 480 46T960 46T1440 46T1920 46T2400 46T2880 46V100H0Z" fill="rgba(238,143,176,.22)"/></svg>
+    <svg class="hero-wave" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 56Q180 32 360 56T720 56T1080 56T1440 56T1800 56T2160 56T2520 56T2880 56V100H0Z" fill="#fdfaf8"/><path d="M0 56Q180 32 360 56T720 56T1080 56T1440 56T1800 56T2160 56T2520 56T2880 56" fill="none" stroke="#edd9a3" stroke-opacity=".7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
   </section>
 
   <!-- SOBRE -->
@@ -2097,10 +2286,10 @@
   </a>
 
   <!-- MODAL AGENDAMENTO -->
-  <div class="modal-overlay" id="modal-overlay">
-    <div class="modal">
-      <button class="modal-close" id="modal-close">✕</button>
-      <h2>Agendar Horário</h2>
+  <div class="modal-overlay" id="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fechar agendamento">✕</button>
+      <h2 id="modal-title">Agendar Horário</h2>
       <p class="modal-sub">Preencha os dados abaixo - enviaremos tudo direto pelo WhatsApp ✨</p>
       <form id="schedule-form">
         <div class="form-row">
@@ -2930,14 +3119,31 @@
 
     /* ===== MODAL ===== */
     const overlay = document.getElementById('modal-overlay');
+    const modalBox = overlay.querySelector('.modal');
+    let lastFocus = null;                              /* devolve o foco a quem abriu */
     function openModal() {
+      if (!overlay.classList.contains('open')) lastFocus = document.activeElement;
       overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      setTimeout(() => modalBox.focus({ preventScroll: true }), 60);
     }
     function closeModal() {
       overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      if (lastFocus && document.contains(lastFocus) && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     }
+    document.addEventListener('keydown', e => {      /* Esc fecha; Tab circula só dentro do diálogo */
+      if (!overlay.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...modalBox.querySelectorAll('button, input, select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === modalBox)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     document.querySelectorAll('.open-modal, #nav-schedule, #hero-schedule').forEach(el => {
       el.addEventListener('click', e => { e.preventDefault(); openModal(); });
     });
@@ -3310,6 +3516,124 @@
         }, { passive: true });
         b.addEventListener('pointerleave', () => { b.style.removeProperty('--bx'); b.style.removeProperty('--by'); });
       });
+    })();
+
+    /* ===== CAMADA PREMIUM: menu, seção ativa, serviços → agendamento, estrelas, formulário, FAQ =====
+       Aprimoramento progressivo: sem JS o conteúdo continua acessível; aqui só se acrescentam
+       comportamento, semântica (ARIA) e microinterações. Nenhuma regra de negócio muda. */
+    (function Premium() {
+      'use strict';
+      const root = document.documentElement;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const focusables = el => [...el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed');
+
+      /* 1. menu mobile: abre/fecha, foco preso, Esc, fecha ao navegar */
+      const toggle = document.getElementById('nav-toggle'), panel = document.getElementById('menu-panel');
+      if (toggle && panel) {
+        const setOpen = open => {
+          root.classList.toggle('menu-open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+          panel.setAttribute('aria-hidden', String(!open));
+          if (open) { panel.removeAttribute('inert'); setTimeout(() => { const a = panel.querySelector('a'); if (a) a.focus({ preventScroll: true }); }, reduce ? 0 : 320); }
+          else { panel.setAttribute('inert', ''); }
+        };
+        panel.setAttribute('inert', '');
+        toggle.addEventListener('click', () => setOpen(!root.classList.contains('menu-open')));
+        panel.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+        document.addEventListener('keydown', e => {
+          if (!root.classList.contains('menu-open')) return;
+          if (e.key === 'Escape') { setOpen(false); toggle.focus(); return; }
+          if (e.key === 'Tab') {                     /* ciclo de foco: links do menu + botão de fechar */
+            const list = [...focusables(panel), toggle], i = list.indexOf(document.activeElement);
+            const next = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : (i === list.length - 1 ? 0 : i + 1);
+            e.preventDefault(); list[next].focus();
+          }
+        });
+        addEventListener('resize', () => { if (innerWidth > 960 && root.classList.contains('menu-open')) setOpen(false); }, { passive: true });
+      }
+
+      /* 2. seção ativa no menu (desktop e mobile) */
+      const links = [...document.querySelectorAll('.nav-links a, .menu-inner a')];
+      const ids = [...new Set(links.map(a => a.getAttribute('href').slice(1)))];
+      const spy = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        links.forEach(a => {
+          const on = a.getAttribute('href') === '#' + e.target.id;
+          a.classList.toggle('is-active', on);
+          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      }), { rootMargin: '-45% 0px -50% 0px' });
+      ids.forEach(id => { const s = document.getElementById(id); if (s) spy.observe(s); });
+
+      /* 3. cards de serviço: abrem o agendamento com o serviço já marcado */
+      const SVC = { 'Bronze 1 hora': 's1', 'Bronze 1h30': 's2', 'Bronze 2 horas': 's3', 'Camuflagem de Estrias': 's4', 'Banho de Lua': 's5',
+                    'Intensificador': 's6', 'Adesivo Solar': 's7', 'Máquina Deitada': 's8', 'Combo Neon': 's9', 'Combo de 3 Bronzes de 2h': 's10' };
+      document.querySelectorAll('.service-card').forEach(card => {
+        const h = card.querySelector('h3'), id = h && SVC[h.textContent.trim()], cb = id && document.getElementById(id);
+        if (!cb) return;
+        card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'Agendar ' + h.textContent.trim());
+        const hint = document.createElement('span');
+        hint.className = 'svc-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Agendar ✦';
+        card.appendChild(hint);
+        const pick = () => {
+          if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+          card.classList.remove('picked'); void card.offsetWidth; card.classList.add('picked');
+          openModal();
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      });
+
+      /* 4. estrelas que acendem em sequência quando o depoimento entra */
+      document.querySelectorAll('.review-stars').forEach(s => {
+        const n = (s.textContent.match(/★/g) || []).length;
+        if (!n) return;
+        s.setAttribute('aria-label', n + ' de 5 estrelas'); s.setAttribute('role', 'img');
+        s.innerHTML = Array.from({ length: n }, (_, i) => '<span class="st" style="--i:' + i + '" aria-hidden="true">★</span>').join('');
+      });
+
+      /* 5. formulário: contador de serviços, validação com retorno visual */
+      const form = document.getElementById('schedule-form');
+      const box = document.getElementById('services-check');
+      if (form && box) {
+        const count = document.createElement('p');
+        count.className = 'svc-count'; count.setAttribute('aria-live', 'polite');
+        box.insertAdjacentElement('afterend', count);
+        const update = () => {
+          const n = box.querySelectorAll('input:checked').length;
+          count.textContent = n ? n + (n > 1 ? ' serviços selecionados' : ' serviço selecionado') : '';
+          count.classList.toggle('on', n > 0);
+        };
+        box.addEventListener('change', update);
+        form.addEventListener('reset', () => setTimeout(update, 0));
+        form.addEventListener('invalid', e => {
+          const row = e.target.closest('.form-row');
+          if (!row) return;
+          row.classList.remove('is-invalid'); void row.offsetWidth; row.classList.add('is-invalid');
+        }, true);
+        form.addEventListener('input', e => { const row = e.target.closest('.form-row'); if (row) row.classList.remove('is-invalid'); });
+        form.addEventListener('change', e => { const row = e.target.closest('.form-row'); if (row) row.classList.remove('is-invalid'); });
+      }
+
+      /* 6. FAQ acessível por teclado (botões com estado aberto/fechado) */
+      document.querySelectorAll('.faq-item').forEach((item, i) => {
+        const q = item.querySelector('.faq-q'), a = item.querySelector('.faq-a');
+        if (!q || !a) return;
+        a.id = a.id || 'faq-a-' + i;
+        q.setAttribute('role', 'button'); q.setAttribute('tabindex', '0');
+        q.setAttribute('aria-controls', a.id); q.setAttribute('aria-expanded', 'false');
+        q.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q.click(); } });
+        q.addEventListener('click', () => document.querySelectorAll('.faq-item').forEach(it => {
+          const b = it.querySelector('.faq-q'); if (b) b.setAttribute('aria-expanded', String(it.classList.contains('open')));
+        }));
+      });
+
+      /* 7. animações contínuas das seções só rodam quando estão na tela */
+      const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-live', e.isIntersecting)));
+      document.querySelectorAll('.local-section, .cta-final').forEach(el => live.observe(el));
     })();
   </script>
 </body>
