@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="favicon-512x512.png" width="88" alt="Símbolo do Encanto da Sereia: cauda de sereia dourada" />
+<img src="favicon-512x512.png" width="88" alt="Símbolo do Studio Encanto da Sereia: cauda de sereia dourada" />
 
-# Encanto da Sereia
+# Studio Encanto da Sereia
 
 **Bronzeamento profissional em Campo Grande, Rio de Janeiro**
 
@@ -40,7 +40,7 @@ uma sereia animada por código e agendamento direto pelo WhatsApp.
 
 ## Sobre o projeto
 
-**Encanto da Sereia** é um estúdio de bronzeamento feminino em Campo Grande (RJ). O site apresenta o
+**Studio Encanto da Sereia** é um estúdio de bronzeamento feminino em Campo Grande (RJ). O site apresenta o
 negócio, os serviços com preços, avaliações de clientes, dúvidas frequentes e localização, e conduz
 a visitante até o agendamento, que é enviado já formatado para o WhatsApp do estúdio.
 
@@ -58,8 +58,9 @@ a visitante até o agendamento, que é enviado já formatado para o WhatsApp do 
 
 | Funcionalidade | Descrição |
 |---|---|
-| **Tela de carregamento "Sob a luz dourada"** | Oceano rosa visto de dentro d'água, raios de sol dourados e a sereia nadando. Revela a marca, acompanha o carregamento real e sai com uma onda que desce e revela a página. |
+| **Tela de carregamento "Sob a luz dourada"** | Oceano rosa visto de dentro d'água, raios de sol dourados e a sereia nadando. Revela a marca (STUDIO · ENCANTO da · Sereia), acompanha o carregamento real e sai com uma onda que desce e revela a página. |
 | **Sereia animada** | Personagem desenhada em SVG e animada por código: cauda com 14 vértebras, nadadeiras, cabelo, braços articulados, respiração, piscadas e olhar que segue o cursor. Nada pelo hero e pelo loading. |
+| **Identidade da marca** | Nome oficial **Studio Encanto da Sereia** em título, metadados (SEO e Open Graph), manifest, loading, navegação, hero (`<h1>`), rodapé e mensagem do WhatsApp. |
 | **Navegação** | Links para as seções, com indicador da seção ativa. No celular, menu em tela cheia ("cortina de água"). |
 | **Serviços e preços** | Dez serviços e pacotes de bronzeamento com valor e duração. Tocar em um card abre o agendamento com o serviço já marcado. |
 | **Benefícios e diferenciais** | Destaques do atendimento (bronze natural, produtos premium, higiene, técnica, inclusão). |
@@ -83,7 +84,7 @@ Capturas reais da implementação atual (Chromium, Playwright). Os arquivos fica
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/assets/preloader-desktop.jpg" alt="Preloader no desktop: sereia nadando sob os raios de sol e a marca Encanto da Sereia" /></td>
+    <td width="72%"><img src="docs/assets/preloader-desktop.jpg" alt="Preloader no desktop: sereia nadando sob os raios de sol e a marca Studio Encanto da Sereia" /></td>
     <td><img src="docs/assets/preloader-mobile.jpg" alt="Preloader no celular" /></td>
   </tr>
   <tr>
@@ -98,7 +99,7 @@ Capturas reais da implementação atual (Chromium, Playwright). Os arquivos fica
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/assets/hero-desktop.jpg" alt="Hero no desktop com menu, título animado, sereia e botões de agendamento" /></td>
+    <td width="72%"><img src="docs/assets/hero-desktop.jpg" alt="Hero no desktop com menu, marca Studio Encanto da Sereia animada, sereia e botões de agendamento" /></td>
     <td><img src="docs/assets/hero-mobile.jpg" alt="Hero no celular" /></td>
   </tr>
   <tr>
@@ -277,7 +278,25 @@ O contraste foi calculado antes de posicionar textos sobre rosa:
 ### Tipografia
 
 - **Cormorant Garamond:** títulos, a marca e números. O itálico 600 é usado em "Sereia".
-- **DM Sans:** textos, rótulos, botões e mensagens.
+- **DM Sans:** textos, rótulos, botões, mensagens e a palavra "STUDIO".
+
+### Nome oficial e hierarquia da marca
+
+O nome oficial é **Studio Encanto da Sereia**. Todas as representações seguem a mesma hierarquia:
+
+| Nível | Elemento | Tratamento |
+|---|---|---|
+| 1 | **Sereia** | Elemento principal: Cormorant Garamond itálico 600, gradiente e brilho dourados |
+| 2 | **ENCANTO da** | Cormorant em caixa alta espaçada, com o "da" em itálico menor |
+| 3 | **STUDIO** | DM Sans 500, pequena, caixa alta e espaçamento largo, entre linhas douradas |
+
+| Onde | Composição |
+|---|---|
+| Loading | `— STUDIO —` sobre ENCANTO / *da* / **Sereia**. A palavra entra "apertando" o espaçamento, junto com o desenho do símbolo, dentro dos 1,55 s da coreografia. |
+| Hero | STUDIO no ornamento superior, com letras em cascata, sobre o título. Visualmente é o mesmo lockup, mas o título é o `<h1>` da página, com o nome completo para leitores de tela e buscadores. |
+| Navegação e rodapé | STUDIO pequeno sobre o restante do nome, em Cormorant. Na navegação, ajustes de 320 a 400 px mantêm marca, botão e menu na mesma linha. |
+
+O "STUDIO" usa dourado escuro `#7d5a22` sobre fundos claros (5,1:1) e dourado claro `#f6e6b4` no loading (5,4:1), garantindo legibilidade em tamanho pequeno.
 
 ### Conceito visual
 
@@ -345,6 +364,7 @@ Uma cauda de sereia dourada em curva S, com a nadadeira inspirada no logotipo, e
 | **dez/2026** | **Performance** (`bee2501`): modo lite automático para aparelhos modestos. |
 | **dez/2026** | **Correção de acessibilidade** (`cb480ee`): foco movido para o diálogo de agendamento. |
 | **dez/2026** | **Quality gate** (`72a694b`): suíte Playwright com testes de carregamento, UX, resiliência e regressão. |
+| **dez/2026** | **Nome oficial** (`387e11d`): marca atualizada para **Studio Encanto da Sereia** em todo o site, metadados, manifest e mensagens; título do hero passa a ser o `<h1>`. |
 
 A sereia evoluiu, ao longo desse período:
 
@@ -445,6 +465,7 @@ O site é estático, então a Vercel serve o `index.html` e os arquivos da raiz 
 | Agendamento | Abertura pelo CTA e pelo card (serviço marcado), bloqueio de envio vazio, máscara, data mínima, mensagem do WhatsApp montada, limpeza após envio |
 | Resiliência | Conexão lenta + CPU 4×, Google Fonts bloqueado ou sem resposta, erro no script principal, JavaScript desativado |
 | Movimento reduzido | Sem nado nem loops, preloader sai normalmente |
+| Marca e SEO | STUDIO visível no loading e no hero, nome oficial na navegação, rodapé, `<title>`, description, Open Graph, manifest, favicon e WhatsApp; exatamente um `<h1>`; nenhuma menção ao nome sem "Studio"; navegação em uma linha a 320, 360 e 390 px |
 | Regressão | Dados comerciais idênticos ao commit de referência |
 | README | Arquivos e âncoras referenciados existem |
 
@@ -479,6 +500,7 @@ Medida no Chromium headless, com mediana de 3 execuções. O mobile é um Pixel 
 ### Acessibilidade
 
 - Funciona sem JavaScript e respeita `prefers-reduced-motion`.
+- A marca do hero é o `<h1>` da página, com o nome oficial completo para leitores de tela.
 - O loading é uma região `role="status"` com texto para leitores de tela. As camadas decorativas usam `aria-hidden`.
 - **Modal de agendamento:**
   - `role="dialog"` e `aria-modal`;

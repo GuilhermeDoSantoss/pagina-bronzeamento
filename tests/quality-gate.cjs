@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Quality gate do Encanto da Sereia — testes reais no Chromium (Playwright).
+/* Quality gate do Studio Encanto da Sereia — testes reais no Chromium (Playwright).
  *
  * Uso:   node tests/quality-gate.cjs            (relatório no terminal)
  *        node tests/quality-gate.cjs --json     (relatório em JSON)
@@ -131,6 +131,56 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     await ctx.close();
   }
 
+  /* 2b. marca oficial, SEO e acessibilidade do nome */
+  {
+    const BRAND = 'Studio Encanto da Sereia';
+    const { ctx, page } = await newPage(browser);
+    await page.goto(URL, { waitUntil: 'commit' });
+    await page.waitForSelector('#preloader.fonts-on', { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(1300);
+    const pl = await page.evaluate(() => { const e = document.querySelector('.pl-studio-t'); if (!e) return null;
+      const r = e.getBoundingClientRect(); return { text: e.textContent, op: +getComputedStyle(e).opacity, upper: getComputedStyle(e).textTransform, onScreen: r.top >= 0 && r.bottom <= innerHeight && r.width > 0 }; });
+    check('Marca', 'preloader exibe STUDIO acima de ENCANTO / da / Sereia', !!pl && pl.text === 'Studio' && pl.upper === 'uppercase' && pl.op > .9 && pl.onScreen, JSON.stringify(pl));
+    check('Marca', 'preloader: texto para leitor de tela com o nome oficial', (await page.textContent('#pl-status')).includes(BRAND));
+    await gone(page); await page.waitForTimeout(1800);
+    const meta = await page.evaluate(() => {
+      const m = sel => { const e = document.querySelector(sel); return e ? e.getAttribute('content') : null; };
+      const norm = s => s.replace(/\s+/g, ' ').trim();
+      const text = norm(document.head.textContent + ' ' + [...document.querySelectorAll('meta[content]')].map(e => e.content).join(' ') + ' ' + document.body.textContent);
+      return { lang: document.documentElement.lang, title: document.title, desc: m('meta[name="description"]'), ogTitle: m('meta[property="og:title"]'), ogSite: m('meta[property="og:site_name"]'),
+        appName: m('meta[name="application-name"]'), appleTitle: m('meta[name="apple-mobile-web-app-title"]'),
+        h1: [...document.querySelectorAll('h1')].map(h => norm(h.textContent)),
+        nav: norm(document.querySelector('.nav-brand').textContent), footer: norm(document.querySelector('.footer-brand').textContent),
+        copy: norm(document.querySelector('.footer-copy').textContent),
+        heroStudio: (() => { const e = document.querySelector('.brand-studio'); const r = e.getBoundingClientRect(); return { text: e.textContent, op: Math.min(...[...e.children].map(c => +getComputedStyle(c).opacity)), vis: r.width > 0 }; })(),
+        orphan: (text.match(/(?<!Studio )Encanto da Sereia/gi) || []).length };
+    });
+    check('SEO', 'idioma pt-BR', meta.lang === 'pt-BR');
+    check('SEO', '<title> começa com o nome oficial', meta.title.startsWith(BRAND), meta.title);
+    check('SEO', 'meta description com o nome oficial e até 160 caracteres', !!meta.desc && meta.desc.includes(BRAND) && meta.desc.length <= 160, meta.desc && meta.desc.length + ' caracteres');
+    check('SEO', 'Open Graph: og:title e og:site_name', (meta.ogTitle || '').includes(BRAND) && meta.ogSite === BRAND);
+    check('SEO', 'application-name e apple-mobile-web-app-title', meta.appName === BRAND && meta.appleTitle === BRAND);
+    check('SEO', 'exatamente um <h1>, com o nome oficial', meta.h1.length === 1 && meta.h1[0] === BRAND, JSON.stringify(meta.h1));
+    check('Marca', 'navegação: STUDIO + Encanto da Sereia', meta.nav === BRAND, meta.nav);
+    check('Marca', 'hero: STUDIO visível no ornamento', meta.heroStudio.text === 'Studio' && meta.heroStudio.vis && meta.heroStudio.op > .9, JSON.stringify(meta.heroStudio));
+    check('Marca', 'rodapé e copyright com o nome oficial', meta.footer === BRAND && meta.copy.includes(BRAND), meta.footer);
+    check('Marca', 'nenhuma ocorrência do nome sem "Studio" (página e metadados)', meta.orphan === 0, meta.orphan + ' ocorrências');
+    const man = await (await ctx.request.get(URL + 'site.webmanifest')).json();
+    check('Marca', 'manifest: name e short_name', man.name.startsWith(BRAND) && man.short_name === BRAND, man.name + ' | ' + man.short_name);
+    const fav = await (await ctx.request.get(URL + 'favicon.svg')).text();
+    check('Marca', 'favicon.svg: <title> com o nome oficial', fav.includes('<title>' + BRAND + '</title>'));
+    // nav cabe em uma linha nos celulares estreitos
+    for (const w of [320, 360, 390]) {
+      const n = await newPage(browser, { viewport: { width: w, height: 700 }, isMobile: true, hasTouch: true });
+      await n.page.goto(URL); await gone(n.page);
+      const r = await n.page.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect();
+        return { oneLine: q('.nb-name').height < 22 && q('.nav-cta').height < 44, noOverlap: q('.nav-brand').right <= q('.nav-cta').left, inside: q('.nav-toggle').right <= innerWidth }; });
+      check('Responsivo', `nav em ${w}px: marca, CTA e menu em uma linha, sem sobreposição`, r.oneLine && r.noOverlap && r.inside, JSON.stringify(r));
+      await n.ctx.close();
+    }
+    await ctx.close();
+  }
+
   /* 3. responsividade em várias resoluções */
   for (const [name, opts] of [['360×740', { viewport: { width: 360, height: 740 } }], ['iPhone 13', devices['iPhone 13']], ['iPad (768×1024)', { viewport: { width: 768, height: 1024 } }],
                               ['1024×768', { viewport: { width: 1024, height: 768 } }], ['1440×900', { viewport: { width: 1440, height: 900 } }], ['1920×1080', { viewport: { width: 1920, height: 1080 } }],
@@ -205,8 +255,8 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     await page.click('.modal-submit'); await page.waitForTimeout(400);
     const opened = await page.evaluate(() => window.__opened);
     const msg = opened[0] ? decodeURIComponent(opened[0].split('text=')[1] || '') : '';
-    check('Agendamento', 'mensagem do WhatsApp montada (número, nome, serviços, horário)', opened.length === 1 && opened[0].startsWith('https://wa.me/5521996093885') &&
-      msg.includes('Cliente Teste') && msg.includes('Combo Neon') && msg.includes('Bronze 2 horas') && msg.includes('10:00'), opened[0] ? opened[0].slice(0, 60) + '…' : 'nenhuma');
+    check('Agendamento', 'mensagem do WhatsApp montada (marca, número, nome, serviços, horário)', opened.length === 1 && opened[0].startsWith('https://wa.me/5521996093885') &&
+      msg.includes('STUDIO ENCANTO DA SEREIA') && msg.includes('Cliente Teste') && msg.includes('Combo Neon') && msg.includes('Bronze 2 horas') && msg.includes('10:00'), opened[0] ? opened[0].slice(0, 60) + '…' : 'nenhuma');
     check('Agendamento', 'modal fecha e formulário é limpo após o envio', await page.evaluate(() => !document.getElementById('modal-overlay').classList.contains('open') && !document.getElementById('name').value && !document.querySelector('.check-item.checked')));
     check('Console', 'sem erros no fluxo de agendamento', page.__errors.length === 0, page.__errors.join(' | '));
     await ctx.close();
@@ -283,6 +333,8 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     const slug = h => h.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
     const heads = new Set([...md.matchAll(/^#{1,6}\s+(.+)$/gm)].map(m => slug(m[1])));
     for (const a of anchors) check('README', 'âncora interna existe: ' + a, heads.has(a.slice(1)));
+    const orphan = (md.match(/(?<!Studio )Encanto da Sereia/gi) || []).length;
+    check('README', 'nome oficial "Studio Encanto da Sereia" em todas as menções', orphan === 0, orphan + ' menções sem "Studio"');
   }
 
   await browser.close(); srv.close();
