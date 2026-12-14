@@ -1669,6 +1669,9 @@
     .faq-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
 
     /* --- formulário de agendamento: foco, seleção e validação --- */
+    /* visível já no 1º quadro ao abrir (permite focar o diálogo); ao fechar, some depois do fade */
+    .modal-overlay { transition: opacity .45s ease, visibility 0s linear .45s; }
+    .modal-overlay.open { transition: opacity .45s ease, visibility 0s; }
     .modal:focus { outline: none; }
     .form-row > label { transition: color .35s ease, transform .5s var(--ease-out); transform-origin: 0 50%; }
     .form-row:focus-within > label { color: var(--rose-deep); transform: translate3d(2px,0,0); }
