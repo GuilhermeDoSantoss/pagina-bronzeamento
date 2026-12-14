@@ -58,7 +58,7 @@ a visitante até o agendamento, que é enviado já formatado para o WhatsApp do 
 
 | Funcionalidade | Descrição |
 |---|---|
-| **Tela de carregamento "Sob a luz dourada"** | Apresentação cinematográfica da marca de **~10 s na primeira visita** (decisão de branding): oceano rosa visto de dentro d'água, raios de sol dourados, a sereia nadando o tempo todo e o nome revelado (STUDIO · ENCANTO da · Sereia). Termina com a sereia subindo à superfície e a onda revelando a página. Visitas repetidas veem a versão curta; há a opção "Pular apresentação". |
+| **Tela de carregamento "Sob a luz dourada"** | Apresentação cinematográfica da marca de **~10 s a cada carregamento da página** (decisão de branding): oceano rosa visto de dentro d'água, raios de sol dourados, a sereia nadando o tempo todo e o nome revelado (STUDIO · ENCANTO da · Sereia). Termina com a sereia subindo à superfície e a onda revelando a página. Depois disso, nenhuma interação a reexibe. |
 | **Sereia animada** | Personagem desenhada em SVG e animada por código: cauda com 14 vértebras, nadadeiras, cabelo, braços articulados, respiração, piscadas e olhar que segue o cursor. Nada pelo hero e pelo loading. |
 | **Identidade da marca** | Nome oficial **Studio Encanto da Sereia** em título, metadados (SEO e Open Graph), manifest, loading, navegação, hero (`<h1>`), rodapé e mensagem do WhatsApp. |
 | **Navegação** | Links para as seções, com indicador da seção ativa. No celular, menu em tela cheia ("cortina de água"). |
@@ -93,7 +93,7 @@ Capturas reais da implementação atual (Chromium, Playwright). Os arquivos fica
   </tr>
 </table>
 
-#### Apresentação completa de ~10 s (1ª visita)
+#### Apresentação completa de ~10 s
 
 <table>
   <tr>
@@ -142,7 +142,7 @@ Não há framework, bundler nem etapa de build.
 |---|---|---|
 | Estrutura | HTML5 | Seções semânticas, formulário nativo, atributos ARIA |
 | Estilo | CSS3 | Variáveis, Grid/Flexbox, `clamp()`, `@keyframes`, `mask`, `clip-path`, `prefers-reduced-motion` |
-| Comportamento | JavaScript (ES2015+, vanilla) | Módulos em IIFE, `requestAnimationFrame`, `IntersectionObserver`, Web Animations API (leitura), `sessionStorage` |
+| Comportamento | JavaScript (ES2015+, vanilla) | Módulos em IIFE, `requestAnimationFrame`, `IntersectionObserver`, Web Animations API (leitura) |
 | Gráficos | SVG + Canvas 2D | Sereia procedural (SVG) e partículas do loading (Canvas) |
 | Tipografia | Google Fonts | Cormorant Garamond e DM Sans |
 | Integrações | WhatsApp (`wa.me`), Google Maps, Instagram | Links e mensagem pré-formatada |
@@ -212,7 +212,7 @@ flowchart LR
   B --> C["Sereia nadando + partículas<br/>(1 rAF)"]
   B --> D{"Marcos reais"}
   D -->|DOM · fontes da marca · load · 1º quadro| E["Progresso real"]
-  D -->|"fonte pronta (1ª visita: aos 2 s)"| F["Marca revelada<br/>(1ª visita ~10 s · repetida curta)"]
+  D -->|"fonte pronta (revelada aos 2 s)"| F["Marca revelada<br/>(apresentação de ~10 s)"]
   E & F --> G["Saída: sereia dispara,<br/>luz se apaga"]
   G --> H["Água desce em onda<br/>hero acorda"]
   H --> I["Limpeza: rAF, canvas,<br/>listeners e DOM removidos"]
@@ -222,7 +222,7 @@ A saída espera **duas condições independentes**: o **carregamento real** dos 
 
 #### Apresentação cinematográfica (~10 s) — decisão de branding
 
-Na **primeira visita da sessão**, a tela de carregamento permanece por **cerca de 10 segundos, de propósito**. Os recursos do site normalmente ficam prontos muito antes. **Não é tempo técnico de carregamento:** é uma apresentação da marca, para que a cliente aprecie a sereia nadando, os reflexos dourados, as partículas, as bolhas e o nome Studio Encanto da Sereia.
+A **cada carregamento completo da página** (acesso pelo endereço, Instagram ou WhatsApp, nova aba, F5 ou recarregar), a tela de carregamento permanece por **cerca de 10 segundos, de propósito**. Os recursos do site normalmente ficam prontos muito antes. **Não é tempo técnico de carregamento:** é uma apresentação da marca, para que a cliente aprecie a sereia nadando, os reflexos dourados, as partículas, as bolhas e o nome Studio Encanto da Sereia.
 
 | Tempo | Fase | O que acontece |
 |---|---|---|
@@ -234,10 +234,10 @@ Na **primeira visita da sessão**, a tela de carregamento permanece por **cerca 
 Medido no Chromium: a marca começa aos 2,15 s, a subida aos 7,99 s e a apresentação termina aos **9,78 s** no desktop (**9,99 s** no celular). Depois disso, o site responde sem nenhum atraso adicional.
 
 - **Sereia protagonista o tempo todo.** O mesmo motor (cauda articulada, nadadeiras, cabelo, braços, propulsão, reflexo e rastro) segue em movimento contínuo. O percurso é **encaixado acima do nome da marca** em cada tela, com redução uniforme do tamanho apenas quando falta espaço, para que ela nunca cubra o título.
-- **Visitas repetidas.** Recarregar a página ou voltar ao site (inclusive em outra aba) em até **30 minutos** mostra a versão curta. Isso usa `sessionStorage` + registro de 30 min no `localStorage`. A visita conta como "vista" quando o nome termina de aparecer.
-- **Pular apresentação.** Um botão discreto surge aos 2,6 s (o Esc também pula). A saída acontece assim que os recursos estiverem prontos.
+- **Uma vez por carregamento da página.** A apresentação completa acontece a cada carregamento do documento HTML. Não existe controle por sessão nem janela de tempo, e nada é gravado no navegador. Registros de "visita repetida" deixados pela versão anterior (`eds:intro` e `eds:intro-at`) são apagados ao abrir o site.
+- **Nunca durante o uso.** Depois que a página aparece, navegar entre seções, abrir o menu, consultar serviços, agendar, usar o WhatsApp ou interagir com qualquer elemento **não reexibe** a apresentação.
 - **Só conta tempo de tela visível.** Uma aba aberta em segundo plano não "gasta" a apresentação.
-- **Versão curta** (visita repetida ou `prefers-reduced-motion`): a marca aparece com a fonte e a saída ocorre 1,55 s depois (0,25 s em visitas repetidas), ou de imediato com movimento reduzido.
+- **Movimento reduzido** (`prefers-reduced-motion`): versão curta e estática; a saída ocorre assim que os recursos estiverem prontos.
 - **Sem impacto no restante do site.** A espera existe só no preloader inicial. Navegação, menu, serviços, agendamento, WhatsApp, FAQ e animações respondem no mesmo quadro do clique (verificado nos testes), e a tela não reaparece durante a navegação.
 
 #### Fallbacks
@@ -374,7 +374,7 @@ Uma cauda de sereia dourada em curva S, com a nadadeira inspirada no logotipo, e
 
 - O rosa forte domina a metade superior do loading, e o título fica onde o dourado é legível.
 - **Conversão:** os botões do hero aparecem em 1,55 s (antes 2,8 s), e o card de serviço leva direto ao agendamento.
-- **Apresentação de ~10 s na 1ª visita:** escolha de branding da cliente, para valorizar a marca. Para não prejudicar quem chega com pressa de agendar, há a opção "Pular apresentação", e as visitas repetidas usam a versão curta.
+- **Apresentação de ~10 s a cada carregamento:** escolha de branding da cliente, para valorizar a marca. Não há botão para pular; depois da apresentação, todas as funcionalidades respondem sem atraso.
 - Efeitos contínuos pausam fora da tela. Nenhum efeito pisca.
 
 ---
@@ -397,7 +397,8 @@ Uma cauda de sereia dourada em curva S, com a nadadeira inspirada no logotipo, e
 | **dez/2026** | **Correção de acessibilidade** (`cb480ee`): foco movido para o diálogo de agendamento. |
 | **dez/2026** | **Quality gate** (`72a694b`): suíte Playwright com testes de carregamento, UX, resiliência e regressão. |
 | **dez/2026** | **Nome oficial** (`387e11d`): marca atualizada para **Studio Encanto da Sereia** em todo o site, metadados, manifest e mensagens; título do hero passa a ser o `<h1>`. |
-| **dez/2026** | **Apresentação cinematográfica de ~10 s**: na 1ª visita da sessão, a tela de carregamento vira uma apresentação de marca de ~10 s (imersão, encantamento, marca completa e transição), com a sereia nadando o tempo todo e o percurso encaixado acima do nome. Visitas repetidas usam a versão curta; há a opção "Pular apresentação". O carregamento real e o restante do site não mudaram. |
+| **dez/2026** | **Apresentação cinematográfica de ~10 s**: na 1ª visita da sessão, a tela de carregamento vira uma apresentação de marca de ~10 s (imersão, encantamento, marca completa e transição), com a sereia nadando o tempo todo e o percurso encaixado acima do nome. O carregamento real e o restante do site não mudaram. |
+| **dez/2026** | **Apresentação em todo carregamento**: a apresentação de ~10 s passa a ocorrer a cada carregamento completo da página (acesso, nova aba, F5). Foram removidos o controle de visita repetida (`sessionStorage`/`localStorage`, janela de 30 min) e o botão "Pular apresentação". |
 
 A sereia evoluiu, ao longo desse período:
 
@@ -496,17 +497,17 @@ O site é estático, então a Vercel serve o `index.html` e os arquivos da raiz 
 | Responsivo | 360×740, iPhone 13, 768×1024, 1024×768, 1440×900, 1920×1080 e 844×390: marca cabe na tela, saída correta, sem rolagem horizontal |
 | Navegação | Links levam às seções e marcam a ativa; menu mobile abre, prende o foco, fecha com Esc e ao navegar |
 | Agendamento | Abertura pelo CTA e pelo card (serviço marcado), bloqueio de envio vazio, máscara, data mínima, mensagem do WhatsApp montada, limpeza após envio |
-| Resiliência | 1ª visita com conexão lenta + CPU 4×, Google Fonts bloqueado ou sem resposta (teto de 11 s), erro no script principal, JavaScript desativado |
-| Movimento reduzido | Sem a apresentação longa mesmo na 1ª visita, sem nado nem loops; preloader sai em menos de 4,5 s |
+| Resiliência | Conexão lenta + CPU 4×, Google Fonts bloqueado ou sem resposta (teto de 11 s), erro no script principal, JavaScript desativado |
+| Movimento reduzido | Sem a apresentação longa, sem nado nem loops; preloader sai em menos de 4,5 s |
 | Marca e SEO | STUDIO visível no loading e no hero, nome oficial na navegação, rodapé, `<title>`, description, Open Graph, manifest, favicon e WhatsApp; exatamente um `<h1>`; nenhuma menção ao nome sem "Studio"; navegação em uma linha a 320, 360 e 390 px |
-| Apresentação (~10 s) | Versão longa só na 1ª visita; marca aos ~2 s; nome e mensagem completos aos 5,8 s; sereia visível e nadando dos 3 s aos 7,2 s; progresso crescente; saída entre 7,5 e 8,6 s; fim entre 9,3 e 11 s; **sereia nunca sobre o nome** nas 7 resoluções; "Pular apresentação" (botão e Esc) |
-| Sessão | Recarregar e voltar ao site em outra aba (até 30 min) mostram a versão curta |
+| Apresentação (~10 s) | Versão longa a cada carregamento; marca aos ~2 s; nome e mensagem completos aos 5,8 s; sereia visível e nadando dos 3 s aos 7,2 s; progresso crescente; saída entre 7,5 e 8,6 s; fim entre 9,3 e 11 s; **sereia nunca sobre o nome** nas 7 resoluções; sem botão de pular e Esc não interrompe |
+| Reapresentação | 1ª e 2ª atualização (F5), nova aba, navegador reaberto e navegador com registros da versão anterior: apresentação completa de ~10 s em todos, sem gravar nada no navegador |
 | Sem atrasos | Após a apresentação, agendamento, FAQ e menu respondem no mesmo quadro do clique (< 50 ms); navegar entre seções não reexibe a tela de carregamento |
 | Aparelho modesto | Modo lite com CPU 4×: sereia nadando e apresentação de ~10 s |
 | Regressão | Dados comerciais idênticos ao commit de referência |
 | README | Arquivos e âncoras referenciados existem |
 
-Resultado da última execução: **157/157 verificações aprovadas** (a lista detalhada é impressa no terminal).
+Resultado da última execução: **160/160 verificações aprovadas** (a lista detalhada é impressa no terminal).
 
 ### Performance (antes × depois)
 
@@ -528,20 +529,20 @@ Medida no Chromium headless, com mediana de 3 execuções. O mobile é um Pixel 
 
 #### Apresentação de ~10 s: carregamento real × duração artística
 
-Mesma metodologia, comparando a versão atual com a anterior (apresentação curta). O tempo até o CTA na 1ª visita é **intencional** (apresentação de marca); o carregamento real não mudou.
+Mesma metodologia, comparando a apresentação de ~10 s com a versão anterior (apresentação curta). O tempo até o CTA é **intencional** (apresentação de marca); o carregamento real não mudou.
 
-| Métrica | Versão anterior | 1ª visita (apresentação) | Visita repetida |
-|---|---|---|---|
-| First Contentful Paint, desktop | 220 ms | 184 ms | 188 ms |
-| CTA clicável, desktop | 3,0 s | **9,3 s (intencional)** | **1,7 s** |
-| CTA clicável, mobile lento | 4,6 s | **11,3 s (intencional + rede lenta)** | **3,5 s** |
-| Fluidez durante a tela de carregamento, desktop | 39,2 fps | 37,8 fps (5,8% quadros lentos) | 38,0 fps |
-| Fluidez durante a tela de carregamento, mobile lento | 46,6 fps | 46,2 fps (2,7% quadros lentos) | 34,1 fps |
-| Hero após a apresentação, desktop (regime estável) | 28,3 fps | 28,3 fps | — |
-| Total Blocking Time, desktop / mobile lento | 31 / 316 ms | 23 / 266 ms | 21 / 290 ms |
-| Heap JS | 9,5 MB | 9,5 MB | 9,5 MB |
+| Métrica | Versão anterior (curta) | Apresentação de ~10 s |
+|---|---|---|
+| First Contentful Paint, desktop | 220 ms | 184 ms |
+| CTA clicável, desktop | 3,0 s | **9,3 s (intencional)** |
+| CTA clicável, mobile lento | 4,6 s | **11,3 s (intencional + rede lenta)** |
+| Fluidez durante a tela de carregamento, desktop | 39,2 fps | 37,8 fps (5,8% quadros lentos) |
+| Fluidez durante a tela de carregamento, mobile lento | 46,6 fps | 46,2 fps (2,7% quadros lentos) |
+| Hero após a apresentação, desktop (regime estável) | 28,3 fps | 28,3 fps |
+| Total Blocking Time, desktop / mobile lento | 31 / 316 ms | 23 / 266 ms |
+| Heap JS | 9,5 MB | 9,5 MB |
 
-- **Sem custo depois da apresentação:** ao terminar, o preloader remove o canvas e a sereia do loading, cancela a assinatura no loop de animação, encerra o intervalo de checagem e remove os listeners de teclado e redimensionamento (verificado via DevTools Protocol). O heap fica estável e o motor da sereia para quando o hero sai da tela.
+- **Sem custo depois da apresentação:** ao terminar, o preloader remove o canvas e a sereia do loading, cancela a assinatura no loop de animação, encerra o intervalo de checagem e remove o listener de redimensionamento (verificado via DevTools Protocol). O heap fica estável e o motor da sereia para quando o hero sai da tela.
 - **Interações após a apresentação:** agendamento, FAQ e menu reagem no mesmo quadro do clique (0,2–0,5 ms medidos).
 
 ### Compatibilidade com navegadores
