@@ -34,12 +34,10 @@
     (function (d, w) {
       var r = d.documentElement, off = false, t;
       r.className += ' js is-loading';
-      /* apresentação cinematográfica (~10 s) só na 1ª entrada da sessão e sem movimento reduzido;
-         recarregar ou voltar em até 30 min mostra a versão curta */
-      try {
-        var seen = sessionStorage.getItem('eds:intro') === '1' || (+localStorage.getItem('eds:intro-at') || 0) > Date.now() - 18e5;
-        if (!seen && !(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) r.className += ' pl-cine';
-      } catch (e) {}
+      /* apresentação cinematográfica (~10 s) a cada carregamento completo da página
+         (acesso, nova aba, F5/recarregar); movimento reduzido usa a versão curta */
+      if (!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches)) r.className += ' pl-cine';
+      try { sessionStorage.removeItem('eds:intro'); localStorage.removeItem('eds:intro-at'); } catch (e) {}   /* limpa registros da versão anterior */
       /* aparelho modesto ou economia de dados: menos partículas e sem filtros recalculados a cada quadro */
       var n = w.navigator || {}, c = n.connection || {};
       if ((n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) || c.saveData) r.className += ' lite';
@@ -277,17 +275,6 @@
     html.pl-cine #preloader.fonts-on .pl-sereia { animation: plWrite 1.7s 1.15s cubic-bezier(.6,0,.3,1) forwards, plSheen 3.6s 3s ease-in-out infinite; }
     html.pl-cine #preloader.fonts-on .pl-msg { animation: plFade 1.4s 3s ease forwards; }
     html.pl-cine #preloader.fonts-on .pl-progress { animation: plFade 1s 1.2s ease forwards; }
-    /* "Pular apresentação": discreto, só na versão longa */
-    .pl-skip {
-      display: none; position: absolute; right: max(18px, 2.4vw); bottom: max(16px, 2.2vh); z-index: 4;
-      padding: 8px 12px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
-      font-family: var(--ff-sans); font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
-      color: rgba(255,243,247,.72); transition: color .4s ease, background-color .4s ease;
-    }
-    html.pl-cine .pl-skip { display: block; opacity: 0; animation: plFade .9s 2.6s ease forwards; }
-    .pl-skip:hover { color: #fff3f7; background: rgba(255,255,255,.08); }
-    .pl-skip:focus-visible { outline: 1px solid #f6e6b4; outline-offset: 2px; opacity: 1; }
-    #preloader.leaving .pl-skip { opacity: 0 !important; pointer-events: none; transition: opacity .3s ease; }
 
     /* falha de JS/recursos: a cortina some sozinha e o conteúdo aparece */
     html.js #preloader { animation: plFailsafe .6s 12s forwards; }
@@ -1847,7 +1834,6 @@
       <p class="pl-msg">Seu encanto está prestes a despertar…</p>
       <div class="pl-progress" aria-hidden="true"><i></i></div>
     </div>
-    <button class="pl-skip" type="button">Pular apresentação</button>
     <!-- crista da onda (acima da tela): aparece quando a água desce na saída -->
     <svg class="pl-crest" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       
@@ -2932,9 +2918,10 @@
 
       /* ---------- tempos ----------
          CARREGAMENTO REAL (marcos abaixo) e DURAÇÃO ARTÍSTICA são independentes: a saída espera os dois.
-         - 1ª visita da sessão (html.pl-cine): apresentação de ~10 s; a saída começa aos 7,8 s de tela visível
-           (sereia sobe 0,7 s + onda 1,15 s ⇒ apresentação encerrada em ~10 s).
-         - visita repetida (recarregar/voltar em 30 min) ou movimento reduzido: versão curta.
+         - todo carregamento completo da página (html.pl-cine): apresentação de ~10 s; a saída começa aos
+           7,8 s de tela visível (sereia sobe 0,7 s + onda 1,15 s ⇒ apresentação encerrada em ~10 s).
+           Acontece uma única vez por documento: interações posteriores nunca a reexibem.
+         - movimento reduzido: versão curta.
          - o tempo só conta com a aba visível; teto de segurança de 11 s (carregamento lento). */
       const cine = root.classList.contains('pl-cine') && !reduce;
       const seen = !cine;
@@ -2942,8 +2929,7 @@
       const MIN_AFTER_BRAND = seen ? 250 : BRAND_CINE, MAX_MS = cine ? 11000 : 8000;
       const WEIGHT = { dom: .15, fonts: .35, load: .4, art: .1 };
       const done = { dom: true, fonts: false, load: document.readyState === 'complete', art: !plSvg };
-      let brandAt = 0, shown = 0, exiting = false, finished = false, skip = false, vis = 0, lastTick = performance.now();
-      const remember = () => { try { sessionStorage.setItem('eds:intro', '1'); localStorage.setItem('eds:intro-at', String(Date.now())); } catch (e) {} };
+      let brandAt = 0, shown = 0, exiting = false, finished = false, vis = 0, lastTick = performance.now();
       const showBrand = () => { if (brandAt) return; brandAt = performance.now(); loader.classList.add('fonts-on'); setTimeout(() => { try { fitPath(); } catch (e) {} }, 0); };   /* reencaixa o laço com a fonte final */
 
       if (!done.load) addEventListener('load', () => { done.load = true; }, { once: true });
@@ -2965,11 +2951,6 @@
         setTimeout(ok, 3000);                            /* fonte lenta ou bloqueada: segue com a de sistema */
       })();
 
-      const skipBtn = loader.querySelector('.pl-skip');
-      const onSkip = () => { skip = true; };
-      const onKey = e => { if (e.key === 'Escape') skip = true; };
-      if (skipBtn) skipBtn.addEventListener('click', onSkip);
-      if (cine) document.addEventListener('keydown', onKey);
       const iv = setInterval(() => {
         try {
           const now = performance.now();
@@ -2979,14 +2960,13 @@
           const timeout = vis > MAX_MS;
           if (timeout) p = 1;
           if (cine && done.fonts && vis >= BRAND_AT) showBrand();
-          if (cine && brandAt && now - brandAt >= BRAND_CINE) remember();   /* viu a marca completa: recarregar não repete os 10 s */
           /* progresso exibido: nunca à frente do carregamento real; na versão longa acompanha também a apresentação */
-          const target = cine && !skip ? Math.min(p, vis / EXIT_AT) : p;
+          const target = cine ? Math.min(p, vis / EXIT_AT) : p;
           shown += (target - shown) * .4;
           if (bar) bar.style.transform = 'scaleX(' + Math.min(1, shown + .002).toFixed(3) + ')';
           const brandRead = brandAt && (reduce || now - brandAt >= MIN_AFTER_BRAND);
-          const artDone = !cine || skip || (vis >= EXIT_AT && brandRead);
-          const ready = p >= 1 && (cine ? artDone : brandRead || skip);
+          const artDone = !cine || (vis >= EXIT_AT && brandRead);
+          const ready = p >= 1 && (cine ? artDone : brandRead);
           if (ready || timeout) { clearInterval(iv); if (bar) bar.style.transform = 'scaleX(1)'; exit(); }
         } catch (err) { clearInterval(iv); exit(); }    /* qualquer falha: libera a página */
       }, 100);
@@ -3206,8 +3186,6 @@
       /* ---------- saída: a sereia dispara, a água desce e o hero aparece ---------- */
       function exit() {
         if (exiting) return; exiting = true;
-        remember();
-        if (cine) document.removeEventListener('keydown', onKey);
         if (statusEl) statusEl.textContent = 'Pronto. Bem-vinda ao Studio Encanto da Sereia.';
         loader.classList.add('leaving');
         if (!reduce && fx) {
@@ -3215,7 +3193,7 @@
           for (let i = 0; i < 16; i++) { const p = toScreen(110 + Math.random() * 110, 200 + Math.random() * 300);
             fx.bubble(p[0], p[1], (Math.random() - .5) * 120, -60 - Math.random() * 120, 4 + Math.random() * 10); }
         } else if (!reduce) { mode = 'dash'; dvx = 0; dvy = -260; }
-        const curtain = reduce ? 0 : (cine && !skip ? 700 : 320);   /* longa: a sereia sobe 0,7 s antes da onda */
+        const curtain = reduce ? 0 : (cine ? 700 : 320);   /* longa: a sereia sobe 0,7 s antes da onda */
         setTimeout(() => {
           root.classList.remove('is-loading');           /* o hero "acorda" junto com a onda */
           loader.classList.add('exit');
@@ -3234,7 +3212,6 @@
         unsub();
         removeEventListener('resize', onResize);
         if (fx) fx.dispose();
-        if (skipBtn) skipBtn.removeEventListener('click', onSkip);
         Mermaid.remove(sereia.pl); sereia.pl = null;
         Mermaid.setActive(sereia.hero, heroVisible());
         loader.remove();
