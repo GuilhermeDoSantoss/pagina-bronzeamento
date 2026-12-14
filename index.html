@@ -30,6 +30,9 @@
     (function (d, w) {
       var r = d.documentElement, off = false, t;
       r.className += ' js is-loading';
+      /* aparelho modesto ou economia de dados: menos partículas e sem filtros recalculados a cada quadro */
+      var n = w.navigator || {}, c = n.connection || {};
+      if ((n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) || c.saveData) r.className += ' lite';
       function failsafe() {
         if (off) return; off = true;
         r.classList.add('pl-failsafe'); r.classList.remove('is-loading');
@@ -1696,6 +1699,10 @@
     /* --- animações contínuas só quando a seção está na tela --- */
     .local-section:not(.is-live) .map-pin-anim, .cta-final:not(.is-live)::before { animation-play-state: paused; }
 
+    /* modo lite (aparelhos modestos): sem drop-shadow recalculado a cada quadro na sereia */
+    html.lite .hm-svg { filter: none; }
+    html.lite .pl-halo { animation: none; }
+
     @media (prefers-reduced-motion: reduce) {
       .hero-wave, .hero-actions .btn-primary { animation: none !important; }
       .review-card .st, .review-card::before { opacity: 1 !important; transform: none !important; animation: none !important; }
@@ -3094,7 +3101,8 @@
       const container = document.getElementById('hero-particles');
       if (!container) return;
       const colors = ['#c9a96e','#e8d5a3','#e8b4b8','#ffffff'];
-      for (let i = 0; i < 38; i++) {
+      const total = document.documentElement.classList.contains('lite') ? 16 : 38;   /* modo lite: metade */
+      for (let i = 0; i < total; i++) {
         const p = document.createElement('div');
         p.className = 'hp';
         const size = Math.random() * 3 + 1.5;
@@ -3235,7 +3243,7 @@
         if (!hero) return;
         const mm = hero.querySelector('.hero-mermaid-par');
         const bubbleBox = document.getElementById('hero-particles');
-        const bubbles = innerWidth < 600 ? 7 : 12;
+        const bubbles = Math.round((innerWidth < 600 ? 7 : 12) * (document.documentElement.classList.contains('lite') ? .5 : 1));
         for (let i = 0; i < bubbles; i++) {
           const b = document.createElement('span');
           const s = 6 + Math.random() * 14;
@@ -3457,7 +3465,7 @@
       (function sparkle() {
         const box = document.getElementById('hero-particles'), brand = document.querySelector('.brand-wrap');
         if (!box) return;
-        const small = innerWidth < 600, rnd = (a, b) => a + Math.random() * (b - a);
+        const small = innerWidth < 600 || document.documentElement.classList.contains('lite'), rnd = (a, b) => a + Math.random() * (b - a);
         for (let i = 0; i < (small ? 5 : 9); i++) {
           const k = document.createElement('span'), sz = rnd(14, small ? 34 : 54);
           k.className = 'hk';
