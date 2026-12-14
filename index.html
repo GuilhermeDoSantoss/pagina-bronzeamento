@@ -20,7 +20,30 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <!-- fontes sem bloquear a primeira pintura: o preloader espera por elas antes de revelar a marca -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=DM+Sans:wght@300;400;500&amp;display=swap" />
+  <link id="font-css" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=DM+Sans:wght@300;400;500&amp;display=swap" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=DM+Sans:wght@300;400;500&amp;display=swap" /></noscript>
+  <script>
+    /* roda antes da primeira pintura: ativa o preloader só com JS e garante a saída
+       se o script principal falhar (erro ou não executar em 9 s) */
+    (function (d, w) {
+      var r = d.documentElement, off = false, t;
+      r.className += ' js is-loading';
+      /* aparelho modesto ou economia de dados: menos partículas e sem filtros recalculados a cada quadro */
+      var n = w.navigator || {}, c = n.connection || {};
+      if ((n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) || c.saveData) r.className += ' lite';
+      function failsafe() {
+        if (off) return; off = true;
+        r.classList.add('pl-failsafe'); r.classList.remove('is-loading');
+      }
+      t = setTimeout(failsafe, 9000);
+      w.__plCancelFailsafe = function () { clearTimeout(t); };
+      w.addEventListener('error', function (e) {
+        if (!w.__plController && e.target === w) setTimeout(failsafe, 250);
+      });
+    })(document, window);
+  </script>
 
   <style>
     /* ===== CSS VARIABLES ===== */
@@ -76,240 +99,182 @@
     a { text-decoration: none; color: inherit; }
     ul { list-style: none; }
 
-    /* ===== PRELOADER ===== */
+    /* ===== PRELOADER — "Sob a luz dourada" =====
+       Oceano rosa visto de dentro d'água, sol dourado atravessando a superfície e a
+       sereia nadando. Na saída ela dispara rumo à superfície e a água desce em onda,
+       revelando o hero (a câmera "emerge"). Só transform/opacity nas animações;
+       partículas em um único <canvas> desenhado no mesmo rAF da sereia. */
     #preloader {
       position: fixed; inset: 0; z-index: 9999;
-      display: flex; align-items: center; justify-content: center;
-      flex-direction: column;
-      overflow: hidden;
-      /* exit */
-      transition: opacity .9s cubic-bezier(.4,0,.2,1), visibility .9s ease;
+      overflow: visible;                          /* a crista da onda fica acima da tela */
+      color: #fff3f7;
+      background: #a82a5a;                        /* cor de segurança enquanto as camadas pintam */
+      contain: layout style;
     }
-    #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    /* warm cream-to-gold gradient background */
-    .pl-bg {
-      position: absolute; inset: 0;
-      background: linear-gradient(160deg,
-        #fdf6e8 0%,
-        #f9edcc 30%,
-        #f4e0b0 60%,
-        #fdf0d5 100%);
-    }
-    /* radial glow at center */
-    .pl-glow {
-      position: absolute; inset: 0;
+    html:not(.js) #preloader { display: none; }   /* sem JS: conteúdo direto, sem cortina */
+    .pl-sea, .pl-fx { position: absolute; inset: 0; pointer-events: none; }
+    .pl-sea { overflow: hidden;
       background:
-        radial-gradient(ellipse 70% 55% at 50% 42%,
-          rgba(201,160,110,.28) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 35% at 50% 42%,
-          rgba(232,180,184,.15) 0%, transparent 60%);
-      animation: glowPulse 3s ease-in-out infinite;
+        radial-gradient(ellipse 60% 34% at 50% 74%, rgba(74,16,36,.38) 0%, transparent 72%),
+        linear-gradient(180deg, #e0518a 0%, #cf3d74 26%, #ba356b 46%, #a82a5a 64%, #93264f 84%, #7a2444 100%);
     }
-    @keyframes glowPulse {
-      0%,100% { opacity:.7; transform: scale(1); }
-      50%      { opacity:1;  transform: scale(1.05); }
+    /* sol visto de baixo d'água: disco difuso que "respira" */
+    .pl-sun {
+      position: absolute; left: 50%; top: -22vmin; width: 64vmin; height: 64vmin; margin-left: -32vmin;
+      border-radius: 50%; opacity: .92;
+      background: radial-gradient(circle, rgba(255,246,222,.85) 0%, rgba(246,230,180,.42) 30%, rgba(237,217,163,0) 66%);
+      animation: plSun 7s ease-in-out infinite;
     }
+    .pl-glow { position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 42% at 50% -6%, rgba(246,230,180,.62) 0%, rgba(237,217,163,.20) 42%, transparent 72%); }
+    @keyframes plSun { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }   /* só transform: a opacidade fica livre para o fade de saída */
+    /* raios de luz atravessando a água */
+    .pl-rays { position: absolute; inset: -4% -10% 0; }
+    .pl-rays i {
+      position: absolute; top: -4%; height: 92%; width: 11vw; min-width: 70px;
+      background: linear-gradient(180deg, rgba(255,244,220,.55), rgba(237,217,163,.16) 52%, transparent 88%);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+              mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+      transform-origin: 50% 0; opacity: 0;
+      animation: plRay 9s ease-in-out infinite alternate;
+    }
+    .pl-rays i:nth-child(1) { left: 12%; --r: 18deg;  animation-delay: -1s; }
+    .pl-rays i:nth-child(2) { left: 31%; --r: 9deg;   animation-delay: -4s; width: 7vw; }
+    .pl-rays i:nth-child(3) { left: 50%; --r: 0deg;   animation-delay: -6s; width: 13vw; }
+    .pl-rays i:nth-child(4) { left: 67%; --r: -9deg;  animation-delay: -2s; width: 8vw; }
+    .pl-rays i:nth-child(5) { left: 84%; --r: -17deg; animation-delay: -7s; }
+    @keyframes plRay {
+      0%   { opacity: .18; transform: rotate(var(--r)) translate3d(-14px,0,0) scaleX(.9); }
+      100% { opacity: .55; transform: rotate(calc(var(--r) - 3deg)) translate3d(14px,0,0) scaleX(1.1); }
+    }
+    /* superfície ondulando no alto e ondas profundas ao fundo (faixas 2× largas que deslizam) */
+    .pl-surface, .pl-deep { position: absolute; left: 0; width: 200%; display: block; }
+    .pl-surface { top: 0; height: clamp(46px, 9vh, 96px); animation: plDrift 16s linear infinite; }
+    .pl-surface.s2 { animation-duration: 23s; animation-direction: reverse; opacity: .7; }
+    .pl-deep { bottom: 0; height: clamp(70px, 16vh, 170px); animation: plDrift 30s linear infinite; }
+    .pl-deep.d2 { animation-duration: 42s; animation-direction: reverse; }
+    @keyframes plDrift { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
 
-    /* subtle noise texture overlay */
-    .pl-noise {
-      position: absolute; inset: 0; opacity: .03;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    /* sereia: posição, inclinação e profundidade aplicadas por JS (quadril como pivô) */
+    .pl-swimmer {
+      --bh: min(50svh, 470px);
+      position: absolute; left: 0; top: 0; z-index: 2;
+      height: var(--bh); aspect-ratio: 320 / 560;
+      transform-origin: 40% 39.64%;
+      opacity: 0; will-change: transform, opacity;
     }
+    .pl-swimmer svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+    .pl-halo {                                     /* luz que destaca a silhueta sobre o rosa */
+      position: absolute; left: -55%; right: -55%; top: -14%; bottom: 0; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(255,240,214,.50), rgba(246,190,206,.20) 48%, transparent 74%);
+      animation: haloBreath 6s ease-in-out infinite;
+    }
+    .pl-fx { z-index: 1; width: 100%; height: 100%; }
 
-    /* floating orbs behind content */
-    .pl-orb {
-      position: absolute; border-radius: 50%;
-      filter: blur(40px); pointer-events: none;
-    }
-    .pl-orb-1 {
-      width: 280px; height: 280px; top: 5%; left: -8%;
-      background: radial-gradient(circle, rgba(201,160,110,.22) 0%, transparent 70%);
-      animation: orbDrift1 8s ease-in-out infinite;
-    }
-    .pl-orb-2 {
-      width: 220px; height: 220px; bottom: 10%; right: -5%;
-      background: radial-gradient(circle, rgba(232,180,184,.20) 0%, transparent 70%);
-      animation: orbDrift2 10s ease-in-out infinite;
-    }
-    .pl-orb-3 {
-      width: 160px; height: 160px; top: 55%; left: 60%;
-      background: radial-gradient(circle, rgba(201,169,110,.18) 0%, transparent 70%);
-      animation: orbDrift3 7s ease-in-out infinite;
-    }
-    @keyframes orbDrift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,20px)} }
-    @keyframes orbDrift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,-30px)} }
-    @keyframes orbDrift3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-15px,25px)} }
-
-    /* sparkle particles */
-    .pl-spark {
-      position: absolute; pointer-events: none;
-      width: 4px; height: 4px; border-radius: 50%;
-      background: var(--gold);
-      animation: sparkFloat linear infinite;
-    }
-    @keyframes sparkFloat {
-      0%   { transform: translateY(0) scale(0); opacity:0; }
-      15%  { opacity:.9; transform: translateY(-12px) scale(1); }
-      85%  { opacity:.4; }
-      100% { transform: translateY(-80px) scale(.2); opacity:0; }
-    }
-
-    /* ---- CONTENT ---- */
-    .pl-content {
-      position: relative; z-index: 2;
-      display: flex; flex-direction: column; align-items: center;
-      gap: 0;
-    }
-
-    /* reclining mermaid icon */
-    .pl-mermaid {
-      width: 168px; height: 83px;
-      margin-bottom: 18px;
-      position: relative;
-      opacity: 0;
-      animation: plFadeUp .6s .05s ease forwards;
-    }
-    .pl-mermaid-swim {
-      width: 100%; height: 100%;
-      display: block;
-      animation: mermaidBob 3.6s ease-in-out infinite, mermaidGlow 3.6s ease-in-out infinite;
-    }
-    @keyframes mermaidBob {
-      0%,100% { transform: translate3d(0,0,14px) rotateY(-9deg) rotateX(2deg); }
-      50%      { transform: translate3d(0,-3px,14px) rotateY(9deg) rotateX(-2deg); }
-    }
-    @keyframes mermaidGlow {
-      0%,100% { filter: drop-shadow(0 6px 14px rgba(196,115,126,.22)) drop-shadow(0 0 16px rgba(201,160,80,.22)); }
-      50%     { filter: drop-shadow(0 6px 16px rgba(196,115,126,.30)) drop-shadow(0 0 26px rgba(201,160,80,.38)); }
-    }
-    /* top ornament */
-    .pl-orn {
-      display: flex; align-items: center; gap: 14px;
-      width: 260px; margin-bottom: 18px;
-      opacity: 0; animation: plFadeUp .6s .1s ease forwards;
-    }
-    .pl-orn-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(160,112,50,.35), transparent); }
-    .pl-orn-diamond { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); flex-shrink:0; }
-
-    /* brand name */
+    /* marca: símbolo + nome + mensagem */
     .pl-brand {
-      font-family: var(--ff-serif);
-      text-align: center;
-      line-height: 1.1;
-      margin-bottom: 6px;
+      position: absolute; left: 0; right: 0; bottom: max(7svh, 40px); z-index: 3;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 20px; pointer-events: none;
     }
+    .pl-mark { width: clamp(30px, 5vh, 46px); height: auto; overflow: visible; margin-bottom: 10px; }
+    .pl-mark path { fill: none; stroke: #f6e6b4; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round;
+                    stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .pl-mark .fill { fill: url(#plGold); stroke: none; opacity: 0; }
+    .pl-title { font-family: var(--ff-serif); line-height: 1; display: flex; flex-direction: column; align-items: center; }
     .pl-encanto {
-      display: block;
-      font-size: clamp(28px, 8vw, 46px);
-      font-weight: 400;
-      letter-spacing: .18em;
-      color: #5c3d1a;
-      opacity: 0; transform: translateY(16px);
-      animation: plFadeUp .7s .25s cubic-bezier(.22,1,.36,1) forwards;
+      font-size: clamp(22px, 5.2vw, 40px); font-weight: 500; letter-spacing: .34em; margin-right: -.34em;
+      text-transform: uppercase; color: #fff3f7;
+      text-shadow: 0 2px 18px rgba(74,16,36,.35);
     }
     .pl-da {
-      display: block;
-      font-size: clamp(13px, 3vw, 17px);
-      font-style: italic;
-      letter-spacing: .35em;
-      color: rgba(201,120,80,.65);
-      margin: 2px 0;
-      opacity: 0; transform: translateY(10px);
-      animation: plFadeUp .5s .55s ease forwards;
+      font-size: clamp(14px, 2.6vw, 19px); font-style: italic; letter-spacing: .3em; margin: 6px -.3em 0 0;
+      color: #f6e6b4;
     }
     .pl-sereia {
-      display: block;
-      font-size: clamp(38px, 11vw, 64px);
-      font-weight: 600;
-      font-style: italic;
-      letter-spacing: .1em;
-      /* gold shimmer gradient */
-      background: linear-gradient(135deg, #a07030 0%, #c9a96e 30%, #f0d898 55%, #c9a96e 75%, #a07030 100%);
-      background-size: 250% 100%;
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      opacity: 0; transform: translateY(20px);
-      animation: plFadeUp .8s .75s cubic-bezier(.22,1,.36,1) forwards, goldShimmer 3.5s 1.5s ease-in-out infinite;
+      position: relative; display: inline-block; padding: 0 .12em .06em;
+      font-size: clamp(56px, 14vw, 108px); font-weight: 600; font-style: italic; letter-spacing: .03em;
+      background: linear-gradient(100deg, #e9cf8e 0%, #f6e6b4 30%, #fffaf0 46%, #f6e6b4 58%, #edd9a3 76%, #d9b46a 100%);
+      background-size: 240% 100%; background-position: 100% 0;
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(74,16,36,.38));
+      clip-path: inset(-25% 100% -35% -6%); opacity: 0;
     }
-    @keyframes plFadeUp {
-      to { opacity:1; transform:translateY(0); }
-    }
-    @keyframes goldShimmer {
-      0%,100% { background-position: 0% 0; }
-      50%      { background-position: 100% 0; }
-    }
-
-    /* tagline */
-    .pl-tagline {
-      font-family: var(--ff-sans);
-      font-size: clamp(11px, 2.5vw, 13px);
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: rgba(140,90,40,.6);
-      margin-top: 14px; margin-bottom: 32px;
-      opacity: 0;
-      animation: plFadeUp .6s 1.1s ease forwards;
-    }
-    .pl-tagline .sun-icon { display: inline-block; animation: iconBob 2s 1.6s ease-in-out infinite; }
-    @keyframes iconBob { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-3px) rotate(8deg)} }
-
-    /* progress track */
-    .pl-track {
-      width: clamp(180px, 40vw, 260px);
-      height: 2px;
-      background: rgba(160,112,50,.15);
-      border-radius: 4px; overflow: hidden;
-      margin-bottom: 16px;
-      opacity: 0; animation: plFadeUp .5s 1.0s ease forwards;
-    }
-    .pl-fill {
-      height: 100%; width: 0%;
-      border-radius: 4px;
-      background: linear-gradient(90deg, #c97c50, #c9a96e, #f0d898, #c9a96e, #c97c50);
-      background-size: 250% 100%;
-      animation: fillShimmer 2s linear infinite;
-      transition: width .35s ease;
-    }
-    @keyframes fillShimmer {
-      0%   { background-position: 100% 0; }
-      100% { background-position: -100% 0; }
-    }
-
-    /* status message */
+    .pl-l { display: inline-block; opacity: 0; transform: translate3d(0,.5em,0); }
     .pl-msg {
-      font-size: 12px;
-      color: rgba(140,90,40,.55);
-      letter-spacing: .12em;
-      min-height: 18px;
-      opacity: 0; animation: plFadeUp .5s 1.05s ease forwards;
-      transition: opacity .3s ease;
+      margin-top: clamp(10px, 2vh, 18px);
+      font-family: var(--ff-sans); font-weight: 400; font-size: clamp(11px, 1.5vw, 13px);
+      letter-spacing: .24em; text-transform: uppercase; color: rgba(255,243,247,.82);
+      opacity: 0;
+    }
+    .pl-progress {                                  /* linha do horizonte: progresso real, discreto */
+      position: relative; width: clamp(140px, 22vw, 220px); height: 1px; margin-top: 16px;
+      background: rgba(246,230,180,.18); opacity: 0;
+    }
+    .pl-progress i {
+      position: absolute; inset: 0; transform-origin: 50% 50%; transform: scaleX(0);
+      background: linear-gradient(90deg, transparent, #f6e6b4 30%, #fffaf0 50%, #f6e6b4 70%, transparent);
+    }
+    .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* revelação da marca (começa quando a fonte está pronta: sem troca visível de fonte) */
+    #preloader.fonts-on .pl-mark path:not(.fill) { animation: plDraw 1.3s .05s cubic-bezier(.65,0,.35,1) forwards; }
+    #preloader.fonts-on .pl-mark .fill { animation: plFade .8s .8s ease forwards; }
+    #preloader.fonts-on .pl-l { animation: plLetter .8s cubic-bezier(.22,1,.36,1) forwards; animation-delay: calc(.2s + var(--i) * .05s); }
+    #preloader.fonts-on .pl-sereia { animation: plWrite 1.1s .45s cubic-bezier(.6,0,.3,1) forwards, plSheen 3.6s 1.6s ease-in-out infinite; }
+    #preloader.fonts-on .pl-msg { animation: plFade 1s .85s ease forwards; }
+    #preloader.fonts-on .pl-progress { animation: plFade .8s .6s ease forwards; }
+    @keyframes plDraw   { to { stroke-dashoffset: 0; } }
+    @keyframes plFade   { to { opacity: 1; } }
+    @keyframes plLetter { 0% { opacity: 0; transform: translate3d(0,.5em,0); } 100% { opacity: 1; transform: translate3d(0,0,0); } }
+    @keyframes plWrite  { 0% { opacity: 0; clip-path: inset(-25% 100% -35% -6%); } 12% { opacity: 1; } 100% { opacity: 1; clip-path: inset(-25% -6% -35% -6%); } }
+    @keyframes plSheen  { 0% { background-position: 100% 0; } 55%,100% { background-position: 0% 0; } }
+
+    /* saída: a água desce como uma onda (crista dourada) e revela o hero */
+    .pl-crest { position: absolute; left: 0; bottom: calc(100% - 2px); width: 100%; height: 18vh;   /* 2px de sobreposição: sem fresta de subpixel */ display: block; pointer-events: none; }
+    #preloader.exit { animation: plEmerge 1.15s cubic-bezier(.62,0,.32,1) forwards; }
+    /* a luz muda ao emergir: apaga sol/raios/superfície durante o impulso, antes da água descer */
+    #preloader.leaving .pl-glow, #preloader.leaving .pl-sun, #preloader.leaving .pl-rays, #preloader.leaving .pl-surface { opacity: 0; transition: opacity .28s ease; }
+    #preloader.exit .pl-brand { transition: opacity .55s ease, transform .9s cubic-bezier(.22,1,.36,1); opacity: 0; transform: translate3d(0,-16px,0); }
+    @keyframes plEmerge { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,calc(100% + 18vh),0); } }
+    #preloader.hidden { visibility: hidden; }
+
+    /* falha de JS/recursos: a cortina some sozinha e o conteúdo aparece */
+    html.js #preloader { animation: plFailsafe .6s 12s forwards; }
+    html.js #preloader.exit { animation: plEmerge 1.15s cubic-bezier(.62,0,.32,1) forwards; }
+    html.pl-failsafe #preloader { animation: plFailsafe .6s forwards; }
+    @keyframes plFailsafe { to { opacity: 0; visibility: hidden; } }
+
+    /* bloqueio de rolagem e hero "congelado" enquanto carrega */
+    html.is-loading, html.is-loading body { overflow: hidden; }
+    html.is-loading .hero *, html.is-loading .hero *::before, html.is-loading .hero *::after {
+      animation-play-state: paused !important;
     }
 
-    /* wave dots */
-    .pl-wave {
-      display: flex; gap: 7px; margin-top: 18px;
-      opacity: 0; animation: plFadeUp .4s 1.1s ease forwards;
+    /* telas baixas (celular deitado): marca compacta */
+    @media (max-height: 520px) {
+      .pl-swimmer { --bh: 62svh; }
+      .pl-brand { bottom: 14px; }
+      .pl-mark, .pl-progress { display: none; }
+      .pl-encanto { font-size: 18px; } .pl-da { font-size: 12px; margin-top: 2px; }
+      .pl-sereia { font-size: 46px; } .pl-msg { margin-top: 4px; font-size: 10px; }
     }
-    .pl-wd {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold), var(--rose));
-      animation: waveBounce 1.3s ease-in-out infinite;
-    }
-    .pl-wd:nth-child(2) { animation-delay:.15s; background: linear-gradient(135deg, var(--rose), #e8a080); }
-    .pl-wd:nth-child(3) { animation-delay:.3s; }
-    @keyframes waveBounce {
-      0%,100% { transform:translateY(0) scale(.85); opacity:.5; }
-      50%      { transform:translateY(-6px) scale(1); opacity:1; }
+    @media (max-width: 600px) { .pl-swimmer { --bh: min(36svh, 300px); } .pl-rays i:nth-child(n+4) { display: none; } }
+
+    /* movimento reduzido: cena estática, entrada e saída por esmaecimento */
+    @media (prefers-reduced-motion: reduce) {
+      .pl-sun, .pl-rays i, .pl-surface, .pl-deep, .pl-halo { animation: none !important; }
+      .pl-rays i { opacity: .3; }
+      .pl-fx { display: none; }
+      .pl-l, .pl-msg, .pl-progress, .pl-mark .fill, .pl-sereia { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+      .pl-mark path { stroke-dashoffset: 0 !important; }
+      html.js #preloader:not(.exit) { animation: none !important; }   /* o failsafe por timer do <head> continua valendo */
+      #preloader.exit, html.js #preloader.exit { animation: plFailsafe .5s forwards !important; }
     }
 
-    /* EXIT: curtain wipe upward */
-    #preloader.exit {
-      animation: curtainUp .85s cubic-bezier(.76,0,.24,1) forwards;
-    }
-    @keyframes curtainUp {
-      0%   { clip-path: inset(0 0 0% 0); opacity:1; }
-      100% { clip-path: inset(0 0 100% 0); opacity:1; }
-    }
+    /* sem JS ou com falha: todo o conteúdo visível (as revelações dependem de JS) */
+    html:not(.js) .reveal, html.pl-failsafe .reveal { opacity: 1 !important; transform: none !important; }
+    html:not(.js) .reveal .section-title, html.pl-failsafe .reveal .section-title { filter: none !important; }
 
     /* ===== NAV ===== */
     nav {
@@ -1121,30 +1086,6 @@
        ===================================================================== */
     :root { --ease-out: cubic-bezier(.22,1,.36,1); }
 
-    /* --- Sereia: palco 3D (corpo, sombra projetada em profundidade) --- */
-    .pl-mermaid { perspective: 760px; perspective-origin: 50% 40%; }
-    .pl-mermaid-stage {
-      position: relative; width: 100%; height: 100%;
-      transform-style: preserve-3d; will-change: transform;
-    }
-    .pl-mermaid-stage > svg { position: absolute; inset: 0; }
-    .pl-mermaid-shadow {
-      width: 100%; height: 100%; display: block; pointer-events: none;
-      opacity: .15; filter: blur(5px) brightness(0);
-      animation: mermaidBobBack 3.6s ease-in-out infinite;
-    }
-    @keyframes mermaidBobBack {
-      0%,100% { transform: translate3d(0,10px,-26px) rotateY(-9deg) rotateX(2deg) scale(1.03); }
-      50%     { transform: translate3d(0,7px,-26px) rotateY(9deg) rotateX(-2deg) scale(1.03); }
-    }
-    .pl-shade { animation: shadeBreath 3.6s ease-in-out infinite; }
-    @keyframes shadeBreath { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
-    /* saída: a sereia "mergulha" em direção à câmera enquanto a cortina sobe */
-    #preloader.exit .pl-mermaid-stage {
-      transition: transform .8s var(--ease-out), opacity .6s ease;
-      transform: translate3d(0,-14px,70px) scale(1.12) !important; opacity: 0;
-    }
-
     /* --- Hero: profundidade (movimento aplicado via JS) --- */
     .hero-content { perspective: 1100px; will-change: transform; }
     .brand-wrap, .brand-name { transform-style: preserve-3d; }
@@ -1206,7 +1147,7 @@
         animation-iteration-count: 1 !important; transition-duration: .01ms !important;
         transition-delay: 0s !important;
       }
-      .pl-spark, .hp, .pl-mermaid-shadow { display: none; }
+      .hp { display: none; }
       .reveal { transform: none; }
     }
 
@@ -1304,38 +1245,6 @@
       .hb, .hero-rays i { animation: none; }
       .hero-rays i { opacity: .3; }
       .hero-mermaid { opacity: var(--mm-op); }
-    }
-
-    /* =====================================================================
-       LOADING SCREEN — sereia da referência, luz suave e saída fluida
-       ===================================================================== */
-    html.is-loading, html.is-loading body { overflow: hidden; }
-    /* o hero só "acorda" quando a cortina começa a subir */
-    html.is-loading .hero *, html.is-loading .hero *::before, html.is-loading .hero *::after {
-      animation-play-state: paused !important;
-    }
-    #preloader .hero-rays { z-index: 1; }
-    .pl-mermaid {
-      height: clamp(150px, 34svh, 300px); width: auto; aspect-ratio: 320 / 560; max-width: 60vw;
-      margin-bottom: 14px;
-      animation: plMermaidIn 1.1s .05s var(--ease-out) forwards;
-    }
-    @keyframes plMermaidIn {
-      from { opacity: 0; transform: translate3d(0,26px,0) scale(.94); }
-      to   { opacity: 1; transform: translate3d(0,0,0) scale(1); }
-    }
-    .pl-mermaid::before {
-      content: ''; position: absolute; inset: -12% -70% -4%; pointer-events: none;
-      background: radial-gradient(closest-side, rgba(237,217,163,.55), rgba(232,168,181,.22) 45%, transparent 72%);
-      animation: haloBreath 6s ease-in-out infinite;
-    }
-    .pl-mermaid-swim { overflow: visible; }
-    /* celulares deitados / telas muito baixas: compacta o conteúdo para caber */
-    @media (max-height: 520px) {
-      .pl-mermaid { height: 38svh; margin-bottom: 8px; }
-      .pl-orn, .pl-wave, .pl-tagline { display: none; }
-      .pl-encanto { font-size: 24px; } .pl-sereia { font-size: 34px; }
-      .pl-track { margin-top: 12px; }
     }
 
     /* =====================================================================
@@ -1626,65 +1535,262 @@
       .hero-actions .btn-primary::after, .cta-actions .btn-primary::after, .brand-orn-rose { animation: none !important; }
       .sec-seam { transform: scaleX(1); opacity: .75; }
     }
+
+    /* =====================================================================
+       CAMADA PREMIUM — navegação, onda do hero, cards, depoimentos e formulário
+       (mesma paleta; animações em transform/opacity; pausadas fora da tela)
+       ===================================================================== */
+
+    /* --- hero: botões chegam antes (conversão) e o CTA ganha um halo dourado único --- */
+    .hero-sub     { animation-delay: 1.35s; }
+    .hero-actions { animation-delay: 1.55s; }
+    .hero-actions .btn-primary { animation: ctaHalo 1.9s 2.3s ease-out 1; }   /* sem fill: o hover volta a mandar */
+    @keyframes ctaHalo {
+      0%   { box-shadow: 0 10px 30px rgba(207,61,116,.38), 0 0 0 0 rgba(237,217,163,.65); }
+      100% { box-shadow: 0 10px 30px rgba(207,61,116,.38), 0 0 0 22px rgba(237,217,163,0); }
+    }
+    /* onda na base do hero (continuidade com o loading) */
+    .hero-wave { position: absolute; left: 0; bottom: -1px; z-index: 1; width: 200%; height: clamp(34px, 6vw, 80px);
+                 pointer-events: none; animation: plDrift 26s linear infinite; }
+    .hero-wave.w2 { animation-duration: 38s; animation-direction: reverse; height: clamp(44px, 7.5vw, 96px); }
+    .hero.is-offscreen .hero-wave { animation-play-state: paused; }
+
+    /* --- navegação: links com sublinhado, seção ativa e menu mobile --- */
+    .nav-links { display: flex; gap: clamp(16px, 2.4vw, 34px); align-items: center; margin: 0 auto 0 clamp(24px, 4vw, 56px); }
+    .nav-links a {
+      position: relative; padding: 6px 0;
+      font-size: 13px; letter-spacing: .08em; color: var(--text-mid);
+      transition: color .4s ease;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+      background: linear-gradient(90deg, var(--rose-deep), var(--gold));
+      transform: scaleX(0); transform-origin: 100% 50%; transition: transform .6s var(--ease-out);
+    }
+    .nav-links a:hover, .nav-links a.is-active { color: var(--rose-accent); }
+    .nav-links a:hover::after, .nav-links a.is-active::after { transform: scaleX(1); transform-origin: 0 50%; }
+    .nav-links a:focus-visible, .nav-brand:focus-visible, .nav-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
+    .nav-toggle {
+      display: none; position: relative; width: 44px; height: 44px; margin-left: 10px; border-radius: 50%;
+      border: 1px solid rgba(207,61,116,.32); background: rgba(255,255,255,.55); cursor: pointer;
+      transition: background .4s ease, border-color .4s ease, transform .5s var(--ease-out);
+    }
+    .nav-toggle span {
+      position: absolute; left: 13px; right: 13px; height: 1.5px; border-radius: 2px; background: var(--rose-accent);
+      transition: transform .55s var(--ease-out), background .4s ease, top .55s var(--ease-out);
+    }
+    .nav-toggle span:nth-child(1) { top: 18px; } .nav-toggle span:nth-child(2) { top: 25px; }
+    html.menu-open .nav-toggle { background: rgba(255,255,255,.12); border-color: rgba(246,230,180,.6); }
+    html.menu-open .nav-toggle span { background: #f6e6b4; top: 21.5px; }
+    html.menu-open .nav-toggle span:nth-child(1) { transform: rotate(45deg); }
+    html.menu-open .nav-toggle span:nth-child(2) { transform: rotate(-45deg); }
+    html.menu-open nav, html.menu-open nav.scrolled { background: transparent; box-shadow: none; backdrop-filter: none; }
+    html.menu-open .nav-brand { color: #fff3f7; }
+    html.menu-open, html.menu-open body { overflow: hidden; }
+    html.menu-open .wa-float, html.menu-open .scroll-progress { opacity: 0; pointer-events: none; }
+
+    .menu-panel {
+      position: fixed; inset: 0; z-index: 99; visibility: hidden;
+      transform: translate3d(0, calc(-100% - 20vh), 0);   /* recolhido inteiro, inclusive a crista */
+      transition: transform .75s cubic-bezier(.7,0,.25,1), visibility 0s .75s;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(246,230,180,.32), transparent 70%),
+        linear-gradient(180deg, #cf3d74 0%, #a82a5a 55%, #7a2444 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .menu-panel .pl-crest { bottom: auto; top: calc(100% - 2px); transform: scaleY(-1); }   /* onda na borda inferior */
+    html.menu-open .menu-panel { visibility: visible; transform: translate3d(0,0,0); transition: transform .8s cubic-bezier(.22,1,.36,1), visibility 0s; }
+    .menu-inner { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .menu-inner a {
+      display: inline-flex; align-items: baseline; gap: 12px; padding: 8px 18px;
+      font-family: var(--ff-serif); font-style: italic; font-weight: 500; font-size: clamp(30px, 8vw, 44px);
+      color: #fff3f7; opacity: 0; transform: translate3d(0,18px,0);
+      transition: opacity .35s ease, transform .35s ease, color .3s ease;
+    }
+    .menu-inner a small { font-family: var(--ff-sans); font-style: normal; font-size: 11px; letter-spacing: .2em; color: #f6e6b4; opacity: .8; }
+    .menu-inner a.is-active, .menu-inner a:hover { color: #f6e6b4; }
+    .menu-inner a:focus-visible { outline: 1px solid #f6e6b4; outline-offset: 2px; border-radius: 8px; }
+    .menu-foot { margin-top: 22px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,243,247,.7); opacity: 0; transition: opacity .35s ease; }
+    html.menu-open .menu-inner a, html.menu-open .menu-foot {
+      opacity: 1; transform: none;
+      transition: opacity .7s ease, transform .9s var(--ease-out), color .3s ease;
+      transition-delay: calc(.28s + var(--i) * .06s);
+    }
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: inline-block; }
+      .nav-cta { margin-left: auto; }
+    }
+
+    /* --- serviços: borda dourada que acompanha o cursor, dica de agendamento --- */
+    .service-card, .review-card { position: relative; }
+    .service-card::before, .review-card::after { pointer-events: none; }
+    .service-card::before {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(246,230,180,.95), rgba(237,217,163,.25) 45%, transparent 70%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      opacity: 0; transition: opacity .5s ease;
+    }
+    .service-card:hover::before, .service-card:focus-visible::before { opacity: 1; }
+    .service-card:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+    .svc-hint {
+      display: inline-flex; align-items: center; gap: 6px; float: right; margin-top: 12px;
+      font-size: 12px; letter-spacing: .06em; color: var(--gold-light);
+      opacity: 0; transform: translate3d(-6px,0,0); transition: opacity .45s ease, transform .6s var(--ease-out);
+    }
+    .service-card:hover .svc-hint, .service-card:focus-visible .svc-hint { opacity: 1; transform: none; }
+    @media (hover: none) { .svc-hint { opacity: .75; transform: none; } }
+    .service-card-top { gap: 12px; }
+    .service-price { white-space: nowrap; }          /* preço nunca quebra em duas linhas */
+    .service-card:active { transform: scale(.985); transition-duration: .15s; }
+    .service-card.picked { animation: svcPicked .6s var(--ease-out); }
+    @keyframes svcPicked { 40% { box-shadow: 0 0 0 3px rgba(246,230,180,.55), 0 18px 44px rgba(0,0,0,.28); } }
+
+    /* --- depoimentos: aspas douradas e estrelas que acendem em sequência --- */
+    .review-card::before {
+      content: '\201D'; position: absolute; right: 20px; bottom: -14px;
+      font-family: var(--ff-serif); font-style: italic; font-weight: 600; font-size: 110px; line-height: 1;
+      color: rgba(201,160,80,.20); pointer-events: none;
+      transform: translate3d(0,14px,0) scale(.85); opacity: 0;
+      transition: opacity 1.2s ease .4s, transform 1.4s var(--ease-out) .4s;
+    }
+    .review-card.visible::before { opacity: 1; transform: none; }
+    .review-stars .st { display: inline-block; }
+    .review-card.reveal:not(.visible) .st { opacity: .2; transform: scale(.6); }
+    .review-card.visible .st { animation: starIn .7s var(--ease-out) backwards; animation-delay: calc(.35s + var(--i) * .09s); }
+    @keyframes starIn {
+      0%  { opacity: .2; transform: scale(.6); text-shadow: none; }
+      60% { opacity: 1; transform: scale(1.18); text-shadow: 0 0 12px rgba(237,217,163,.9); }
+      100%{ opacity: 1; transform: scale(1); text-shadow: none; }
+    }
+
+    /* --- FAQ: foco visível ao navegar por teclado --- */
+    .faq-q:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 6px; }
+
+    /* --- formulário de agendamento: foco, seleção e validação --- */
+    /* visível já no 1º quadro ao abrir (permite focar o diálogo); ao fechar, some depois do fade */
+    .modal-overlay { transition: opacity .45s ease, visibility 0s linear .45s; }
+    .modal-overlay.open { transition: opacity .45s ease, visibility 0s; }
+    .modal:focus { outline: none; }
+    .form-row > label { transition: color .35s ease, transform .5s var(--ease-out); transform-origin: 0 50%; }
+    .form-row:focus-within > label { color: var(--rose-deep); transform: translate3d(2px,0,0); }
+    .form-row input, .form-row select, .form-row textarea { transition: border-color .35s ease, box-shadow .45s var(--ease-out), transform .45s var(--ease-out); }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+      transform: translate3d(0,-1px,0);
+      box-shadow: 0 0 0 3px rgba(207,61,116,.15), 0 10px 24px rgba(207,61,116,.10);
+    }
+    .check-item.checked { background: linear-gradient(135deg, rgba(207,61,116,.08), rgba(237,217,163,.22)); animation: checkPop .5s var(--ease-out); }
+    @keyframes checkPop { 0% { transform: scale(1); } 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    .svc-count {
+      min-height: 18px; margin-top: 10px; font-size: 12.5px; letter-spacing: .03em; color: var(--rose-accent);
+      opacity: 0; transform: translate3d(0,-4px,0); transition: opacity .4s ease, transform .5s var(--ease-out);
+    }
+    .svc-count.on { opacity: 1; transform: none; }
+    .svc-count::before { content: '✦ '; color: var(--gold); }
+    .form-row.is-invalid input, .form-row.is-invalid select { border-color: var(--rose-accent); box-shadow: 0 0 0 3px rgba(168,42,90,.14); }
+    .form-row.is-invalid { animation: fieldShake .42s ease; }
+    @keyframes fieldShake { 20% { transform: translate3d(-5px,0,0); } 45% { transform: translate3d(4px,0,0); } 70% { transform: translate3d(-2px,0,0); } 100% { transform: none; } }
+    .modal-submit::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(255,244,214,.45) 50%, transparent 70%);
+      transform: translate3d(-120%,0,0); transition: transform .9s var(--ease-out);
+    }
+    .modal-submit:hover::after { transform: translate3d(120%,0,0); }
+    .modal-submit:focus-visible, .modal-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    /* --- animações contínuas só quando a seção está na tela --- */
+    .local-section:not(.is-live) .map-pin-anim, .cta-final:not(.is-live)::before { animation-play-state: paused; }
+
+    /* modo lite (aparelhos modestos): sem drop-shadow recalculado a cada quadro na sereia */
+    html.lite .hm-svg { filter: none; }
+    html.lite .pl-halo { animation: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-wave, .hero-actions .btn-primary { animation: none !important; }
+      .review-card .st, .review-card::before { opacity: 1 !important; transform: none !important; animation: none !important; }
+      .menu-panel, .menu-inner a { transition: none !important; }
+    }
 </style>
 </head>
 
 <body>
 
-  <!-- PRELOADER -->
-  <div id="preloader" role="status" aria-label="Carregando...">
-    <!-- layers -->
-    <div class="pl-bg"></div>
-    <div class="pl-glow"></div>
-    <div class="pl-noise"></div>
-    <div class="hero-rays" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="pl-orb pl-orb-1"></div>
-    <div class="pl-orb pl-orb-2"></div>
-    <div class="pl-orb pl-orb-3"></div>
-    <div id="pl-sparks"></div>
-
-    <!-- main content -->
-    <div class="pl-content">
-
-      <!-- sereia da referência: o SVG é clonado do hero via JS (um único desenho) -->
-      <div class="pl-mermaid" aria-hidden="true"><div class="pl-mermaid-stage"></div></div>
-
-      <!-- ornament -->
-      <div class="pl-orn">
-        <div class="pl-orn-line"></div>
-        <div class="pl-orn-diamond"></div>
-        <div class="pl-orn-line"></div>
-      </div>
-
-      <!-- brand name -->
-      <div class="pl-brand">
-        <span class="pl-encanto">ENCANTO</span>
-        <span class="pl-da">da</span>
+  <!-- PRELOADER: "Sob a luz dourada" (cena estática em HTML/CSS; sereia, partículas e progresso via JS) -->
+  <div id="preloader" role="status" aria-live="polite">
+    <span class="sr-only" id="pl-status">Carregando Encanto da Sereia…</span>
+    <div class="pl-sea" aria-hidden="true">
+      <div class="pl-glow"></div>
+      <div class="pl-sun"></div>
+      <div class="pl-rays"><i></i><i></i><i></i><i></i><i></i></div>
+      <svg class="pl-surface" viewBox="0 0 2880 100" preserveAspectRatio="none" focusable="false">
+        <path d="M0 58Q120 30 240 58T480 58T720 58T960 58T1200 58T1440 58T1680 58T1920 58T2160 58T2400 58T2640 58T2880 58V0H0Z" fill="rgba(255,240,222,.16)"/>
+        <path d="M0 58Q120 30 240 58T480 58T720 58T960 58T1200 58T1440 58T1680 58T1920 58T2160 58T2400 58T2640 58T2880 58" fill="none" stroke="#f6e6b4" stroke-opacity=".55" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <svg class="pl-surface s2" viewBox="0 0 2880 100" preserveAspectRatio="none" focusable="false">
+        <path d="M0 70Q90 90 180 70T360 70T540 70T720 70T900 70T1080 70T1260 70T1440 70T1620 70T1800 70T1980 70T2160 70T2340 70T2520 70T2700 70T2880 70V0H0Z" fill="rgba(255,236,214,.10)"/>
+      </svg>
+      <svg class="pl-deep" viewBox="0 0 2880 200" preserveAspectRatio="none" focusable="false">
+        <path d="M0 40Q180 8 360 40T720 40T1080 40T1440 40T1800 40T2160 40T2520 40T2880 40V200H0Z" fill="rgba(74,16,36,.15)"/>
+      </svg>
+      <svg class="pl-deep d2" viewBox="0 0 2880 200" preserveAspectRatio="none" focusable="false">
+        <path d="M0 70Q120 94 240 70T480 70T720 70T960 70T1200 70T1440 70T1680 70T1920 70T2160 70T2400 70T2640 70T2880 70V200H0Z" fill="rgba(60,12,30,.18)"/>
+      </svg>
+    </div>
+    <canvas class="pl-fx" aria-hidden="true"></canvas>
+    <!-- sereia: o mesmo desenho do hero (clonado por JS) -->
+    <div class="pl-swimmer" aria-hidden="true"><div class="pl-halo"></div></div>
+    <div class="pl-brand">
+      <svg class="pl-mark" viewBox="90 70 330 420" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="plGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".5" stop-color="#f6e6b4"/><stop offset="1" stop-color="#d9b46a"/></linearGradient>
+          <clipPath id="plMarkClip"><path d="M0 0H512V452H400C352 430 306 430 256 452C206 474 160 430 112 452H0Z"/></clipPath>
+        </defs>
+        <g transform="translate(260 248) scale(0.9) translate(-256 -256)">
+          <g clip-path="url(#plMarkClip)"><path class="fill" d="M359.3 500.0C379.9 502.3 363.8 476.8 364.1 465.8C364.4 454.8 363.0 443.8 360.9 433.9C358.8 424.1 355.3 414.9 351.5 406.6C347.8 398.2 343.1 390.9 338.5 384.1C333.9 377.2 328.9 371.2 323.9 365.4C319.0 359.6 313.8 354.3 308.8 349.2C303.8 344.1 298.8 339.3 294.0 334.5C289.1 329.7 284.3 325.2 279.8 320.6C275.4 315.9 271.0 311.4 267.0 306.8C263.0 302.2 259.3 297.6 255.9 292.9C252.6 288.2 249.6 283.4 247.1 278.4C244.6 273.4 242.5 268.3 241.0 262.8C239.6 257.3 238.5 251.6 238.4 245.5C238.3 239.4 244.9 230.6 240.5 226.0C236.0 221.4 217.3 215.1 211.5 218.0C205.8 220.8 206.9 234.9 205.7 243.1C204.5 251.4 204.1 259.5 204.3 267.5C204.4 275.5 205.4 283.3 206.8 291.0C208.1 298.6 210.2 306.1 212.5 313.4C214.7 320.7 217.5 327.8 220.3 334.7C223.0 341.6 226.2 348.3 229.1 354.9C232.1 361.4 235.2 367.8 238.0 374.0C240.8 380.2 243.6 386.2 245.9 391.9C248.2 397.7 250.3 403.3 251.8 408.4C253.3 413.6 254.4 418.5 254.9 422.8C255.3 427.1 255.2 431.0 254.6 434.2C254.1 437.4 252.9 439.9 251.6 442.1C250.4 444.2 248.7 445.5 246.9 447.1C245.1 448.8 221.9 443.2 240.7 452.0C259.4 460.8 338.8 497.7 359.3 500.0Z"/><path pathLength="1" d="M359.3 500.0C379.9 502.3 363.8 476.8 364.1 465.8C364.4 454.8 363.0 443.8 360.9 433.9C358.8 424.1 355.3 414.9 351.5 406.6C347.8 398.2 343.1 390.9 338.5 384.1C333.9 377.2 328.9 371.2 323.9 365.4C319.0 359.6 313.8 354.3 308.8 349.2C303.8 344.1 298.8 339.3 294.0 334.5C289.1 329.7 284.3 325.2 279.8 320.6C275.4 315.9 271.0 311.4 267.0 306.8C263.0 302.2 259.3 297.6 255.9 292.9C252.6 288.2 249.6 283.4 247.1 278.4C244.6 273.4 242.5 268.3 241.0 262.8C239.6 257.3 238.5 251.6 238.4 245.5C238.3 239.4 244.9 230.6 240.5 226.0C236.0 221.4 217.3 215.1 211.5 218.0C205.8 220.8 206.9 234.9 205.7 243.1C204.5 251.4 204.1 259.5 204.3 267.5C204.4 275.5 205.4 283.3 206.8 291.0C208.1 298.6 210.2 306.1 212.5 313.4C214.7 320.7 217.5 327.8 220.3 334.7C223.0 341.6 226.2 348.3 229.1 354.9C232.1 361.4 235.2 367.8 238.0 374.0C240.8 380.2 243.6 386.2 245.9 391.9C248.2 397.7 250.3 403.3 251.8 408.4C253.3 413.6 254.4 418.5 254.9 422.8C255.3 427.1 255.2 431.0 254.6 434.2C254.1 437.4 252.9 439.9 251.6 442.1C250.4 444.2 248.7 445.5 246.9 447.1C245.1 448.8 221.9 443.2 240.7 452.0C259.4 460.8 338.8 497.7 359.3 500.0Z"/></g>
+          <g transform="translate(224.8 226.8) rotate(7.5) scale(1.0)"><path class="fill" d="M-17 6C-48 -14 -116 -34 -146 -92C-152 -104 -156 -116 -160 -134C-112 -120 -48 -104 -16 -70C-8 -62 -3 -56 0 -50C3 -60 10 -70 20 -80C52 -110 104 -128 154 -134C142 -106 128 -84 104 -64C72 -36 38 -16 17 6Z"/><path pathLength="1" d="M-17 6C-48 -14 -116 -34 -146 -92C-152 -104 -156 -116 -160 -134C-112 -120 -48 -104 -16 -70C-8 -62 -3 -56 0 -50C3 -60 10 -70 20 -80C52 -110 104 -128 154 -134C142 -106 128 -84 104 -64C72 -36 38 -16 17 6Z"/></g>
+          <path pathLength="1" d="M112 452C160 430 206 474 256 452S352 430 400 452"/>
+          <path pathLength="1" d="M372 211a15 15 0 1 0 .1 0M404 158a9 9 0 1 0 .1 0"/>
+        </g>
+      </svg>
+      <div class="pl-title" aria-hidden="true">
+        <span class="pl-encanto"><span class="pl-l" style="--i:0">E</span><span class="pl-l" style="--i:1">n</span><span class="pl-l" style="--i:2">c</span><span class="pl-l" style="--i:3">a</span><span class="pl-l" style="--i:4">n</span><span class="pl-l" style="--i:5">t</span><span class="pl-l" style="--i:6">o</span></span>
+        <span class="pl-da"><span class="pl-l" style="--i:7">da</span></span>
         <span class="pl-sereia">Sereia</span>
       </div>
-
-      <!-- tagline -->
-      <p class="pl-tagline">Bronzeamento Profissional <span class="sun-icon">☀️</span></p>
-
-      <!-- progress -->
-      <div class="pl-track"><div class="pl-fill" id="pl-fill"></div></div>
-      <span class="pl-msg" id="pl-msg">Preparando seu bronze perfeito...</span>
-
-      <!-- wave dots -->
-      <div class="pl-wave">
-        <div class="pl-wd"></div>
-        <div class="pl-wd"></div>
-        <div class="pl-wd"></div>
-      </div>
-
+      <p class="pl-msg">Seu encanto está prestes a despertar…</p>
+      <div class="pl-progress" aria-hidden="true"><i></i></div>
     </div>
+    <!-- crista da onda (acima da tela): aparece quando a água desce na saída -->
+    <svg class="pl-crest" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      
+      <path d="M0 112Q180 64 360 112T720 112T1080 112T1440 112T1800 112T2160 112T2520 112T2880 112V160H0Z" fill="#e0518a"/>
+      <path d="M0 112Q180 64 360 112T720 112T1080 112T1440 112T1800 112T2160 112T2520 112T2880 112" fill="none" stroke="#f6e6b4" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    </svg>
   </div>
 
   <!-- NAV -->
-  <nav id="nav">
-    <div class="nav-brand">Encanto da Sereia</div>
+  <nav id="nav" aria-label="Navegação principal">
+    <a class="nav-brand" href="#hero">Encanto da Sereia</a>
+    <ul class="nav-links"><li><a href="#sobre">Sobre</a></li><li><a href="#servicos">Serviços</a></li><li><a href="#avaliacoes">Avaliações</a></li><li><a href="#faq">Dúvidas</a></li><li><a href="#localizacao">Localização</a></li></ul>
     <a href="#" class="nav-cta" id="nav-schedule">Agendar agora</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Abrir menu"><span></span><span></span></button>
   </nav>
+  <!-- menu mobile: "cortina de água" que desce com a crista dourada -->
+  <div class="menu-panel" id="menu-panel" aria-hidden="true">
+    <div class="menu-inner" role="navigation" aria-label="Menu">
+      <a href="#sobre" style="--i:0"><small>01</small>Sobre</a>
+      <a href="#servicos" style="--i:1"><small>02</small>Serviços</a>
+      <a href="#avaliacoes" style="--i:2"><small>03</small>Avaliações</a>
+      <a href="#faq" style="--i:3"><small>04</small>Dúvidas</a>
+      <a href="#localizacao" style="--i:4"><small>05</small>Localização</a>
+      <div class="menu-foot" style="--i:5">Campo Grande · Rio de Janeiro</div>
+    </div>
+    <svg class="pl-crest" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 112Q180 64 360 112T720 112T1080 112T1440 112T1800 112T2160 112T2520 112T2880 112V160H0Z" fill="#7a2444"/>
+      <path d="M0 112Q180 64 360 112T720 112T1080 112T1440 112T1800 112T2160 112T2520 112T2880 112" fill="none" stroke="#f6e6b4" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
 
   <!-- HERO -->
   <section class="hero" id="hero">
@@ -1777,6 +1883,9 @@
         <a href="https://wa.me/5521996093885?text=Ol%C3%A1%2C%20gostaria%20de%20agendar%20um%20bronzeamento" target="_blank" class="btn-ghost">Falar no WhatsApp</a>
       </div>
     </div>
+    <!-- ondas na base do hero (mesma linguagem do loading) -->
+    <svg class="hero-wave w2" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 46Q240 78 480 46T960 46T1440 46T1920 46T2400 46T2880 46V100H0Z" fill="rgba(238,143,176,.22)"/></svg>
+    <svg class="hero-wave" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 56Q180 32 360 56T720 56T1080 56T1440 56T1800 56T2160 56T2520 56T2880 56V100H0Z" fill="#fdfaf8"/><path d="M0 56Q180 32 360 56T720 56T1080 56T1440 56T1800 56T2160 56T2520 56T2880 56" fill="none" stroke="#edd9a3" stroke-opacity=".7" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
   </section>
 
   <!-- SOBRE -->
@@ -2187,10 +2296,10 @@
   </a>
 
   <!-- MODAL AGENDAMENTO -->
-  <div class="modal-overlay" id="modal-overlay">
-    <div class="modal">
-      <button class="modal-close" id="modal-close">✕</button>
-      <h2>Agendar Horário</h2>
+  <div class="modal-overlay" id="modal-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fechar agendamento">✕</button>
+      <h2 id="modal-title">Agendar Horário</h2>
       <p class="modal-sub">Preencha os dados abaixo - enviaremos tudo direto pelo WhatsApp ✨</p>
       <form id="schedule-form">
         <div class="form-row">
@@ -2493,6 +2602,13 @@
           '<circle cx="146.4" cy="57" r="4.6" fill="url(#hmGold)"/><circle cx="146.4" cy="57" r="1.7" fill="#fdf0f3"/>' +
           '<path d="M150.4,54.6 C156,50.4 160,52.6 159,57 C156,58.6 152.6,58 150.4,54.6 Z" fill="url(#hmGold)" opacity=".92"/>';
 
+        /* reflexo de luz: faixa diagonal estreita; começa fora da cauda (sem brilho parado) */
+        if (defs && !defs.querySelector('#hmSheen')) {
+          sheen = mk('linearGradient', { id: 'hmSheen', gradientUnits: 'userSpaceOnUse', x1: '96', y1: '190', x2: '176', y2: '300',
+                                         gradientTransform: 'translate(-45 -150)' }, defs);
+          sheen.innerHTML = '<stop offset=".40" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff6dc" stop-opacity=".5"/><stop offset=".60" stop-color="#fff" stop-opacity="0"/>';
+        }
+
         /* cauda: 14 vértebras encadeadas (cada grupo gira sobre a junta anterior) */
         let parent = tailG;
         for (let i = 0; i < N; i++) {
@@ -2517,6 +2633,7 @@
           mk('path', { d, fill: 'url(#hmTail)' }, g);
           mk('path', { d, fill: 'url(#hmScale)' }, g);
           mk('path', { d, fill: 'url(#hmCyl' + i + ')' }, g);
+          mk('path', { d, fill: 'url(#hmSheen)' }, g);   /* reflexo animado (gradiente compartilhado) */
           if (i === 0) {
             mk('path', { d: 'M98,214 C109,216 121,222 128,231 C135,222 147,216 158,214', fill: 'none', stroke: '#edd9a3', 'stroke-width': '1.3', opacity: '.9' }, g);
             /* escamas que "sobem" pela pele e somem aos poucos */
@@ -2549,7 +2666,9 @@
       /* ---------- animação ---------- */
       const insts = [];
       let ph = 0, last = 0, raf = 0, clock = 0, nextBlink = 2.2, blinkAt = -9, bx = 0, vx = 0;
-      let sv = 0, sp = 0, frameCb = null;              /* nado: velocidade lateral (-1..1) e seu módulo */
+      let sv = 0, sp = 0;                              /* nado: velocidade lateral (-1..1) e seu módulo */
+      const frameCbs = [];                             /* assinantes do quadro (hero e preloader dividem o mesmo rAF) */
+      let sheen = null;                                /* reflexo de luz que percorre a cauda */
       let kick = 0, turn = 0;                          /* força da batida (0..1) e giro do corpo (graus/s) */
       const beat = { thrust: 0, sway: 0 };             /* devolvido à trajetória: impulso e recuo de cada batida */
       const gaze = { x: 0, y: 0, tx: 0, ty: 0 };      /* para onde ela olha (-1..1), segue o cursor */
@@ -2650,8 +2769,13 @@
       function tick(now) {
         raf = 0;
         const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
-        if (frameCb) frameCb(clock, dt);
+        for (let i = 0; i < frameCbs.length; i++) frameCbs[i](clock, dt);
         pose(clock, dt); paint();
+        if (sheen) {                                    /* reflexo: desce do quadril à nadadeira e descansa */
+          const u = (clock % 4.6) / 4.6, k = Math.min(1, u / .42), e = k * k * (3 - 2 * k);
+          const s = -150 + 600 * e;
+          sheen.setAttribute('gradientTransform', 'translate(' + f(s * .3) + ' ' + f(s) + ')');
+        }
         if (canRun()) raf = requestAnimationFrame(tick);
       }
       const canRun = () => !reduce && !document.hidden && insts.some(i => i.active);
@@ -2666,7 +2790,8 @@
         build,
         look(x, y) { gaze.tx = x; gaze.ty = y; },
         swim(v, power, spin) { sv = v; sp = Math.abs(v); kick = power || 0; turn = spin || 0; return beat; },
-        onFrame(fn) { frameCb = fn; },
+        /* registra um callback por quadro; devolve a função que o remove */
+        onFrame(fn) { frameCbs.push(fn); return () => { const i = frameCbs.indexOf(fn); if (i >= 0) frameCbs.splice(i, 1); }; },
         add(svg) { const it = bind(svg); insts.push(it); pose(clock, .016); paint(); loop(); return it; },
         setActive(it, on) { if (it) { it.active = on; loop(); } },
         remove(it) { const i = insts.indexOf(it); if (i >= 0) insts.splice(i, 1); }
@@ -2674,101 +2799,303 @@
     })();
     const sereia = { hero: null, pl: null, shadow: null };   /* instâncias da sereia */
 
-    /* ===== PRELOADER ===== */
-    (function() {
-      const fill   = document.getElementById('pl-fill');
-      const msgEl  = document.getElementById('pl-msg');
+    /* ===== PRELOADER: sereia nadando, partículas, progresso real e saída em onda =====
+       - Progresso = marcos reais (DOM, fontes da marca, evento load, primeiro quadro da sereia).
+       - Sem atraso artificial: só um tempo mínimo para a marca ser lida (1,55 s após a fonte
+         ficar pronta; 0,25 s em visitas repetidas na mesma sessão), evitando "piscar".
+       - Um único rAF (o da sereia) move a personagem e desenha o <canvas> de partículas.
+       - Qualidade adaptativa: menos partículas em aparelhos modestos e se o FPS cair.
+       - Segurança: limite de 8 s, failsafe no <head> (erro de JS) e failsafe em CSS (12 s). */
+    (function Preloader() {
+      'use strict';
+      const root = document.documentElement;
       const loader = document.getElementById('preloader');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const DEG = Math.PI / 180, TAU = Math.PI * 2;
 
-      const messages = [
-        'Preparando seu bronze perfeito... ☀️',
-        'Selecionando os melhores produtos... ✨',
-        'Criando um dourado irresistível... 💛',
-        'Quase pronto para você brilhar... 🌟',
-      ];
-
-      let prog = 0, msgIdx = 0;
-
-      /* spawn sparkle particles */
-      const sparks = document.getElementById('pl-sparks');
-      const sparkColors = ['#c9a96e','#f0d898','#e8b4b8','#f5c842','#ffffff'];
-      for (let i = 0; i < 28; i++) {
-        const s = document.createElement('div');
-        s.className = 'pl-spark';
-        const sz = Math.random() * 3 + 2;
-        s.style.cssText = `
-          left:${10 + Math.random()*80}%;
-          top:${20 + Math.random()*60}%;
-          width:${sz}px; height:${sz}px;
-          background:${sparkColors[Math.floor(Math.random()*sparkColors.length)]};
-          animation-duration:${3 + Math.random()*5}s;
-          animation-delay:${Math.random()*4}s;
-          box-shadow: 0 0 6px currentColor;
-        `;
-        sparks.appendChild(s);
-      }
-
-      /* monta a sereia uma única vez (hero) e clona para o loading */
+      /* a sereia é montada uma única vez (hero) e clonada para o loading */
       const srcSvg = document.querySelector('.hero-mermaid .hm-svg');
-      const stage  = loader.querySelector('.pl-mermaid-stage');
       if (srcSvg) {
         Mermaid.build(srcSvg);
         sereia.hero = Mermaid.add(srcSvg);
-        Mermaid.setActive(sereia.hero, false);          /* o hero só anima quando a cortina sobe */
-        if (stage) {
-          const c = srcSvg.cloneNode(true);
-          c.classList.replace('hm-svg', 'pl-mermaid-swim');
-          c.querySelectorAll('defs').forEach(d => d.remove());
-          stage.appendChild(c);
-          sereia.pl = Mermaid.add(c);
-        }
+        Mermaid.setActive(sereia.hero, false);          /* o hero só anima quando a água descer */
+      }
+      const heroVisible = () => { const h = document.getElementById('hero'); return !!h && !h.classList.contains('is-offscreen'); };
+      if (!loader) {                                     /* sem preloader (removido/failsafe): libera a página */
+        root.classList.remove('is-loading');
+        Mermaid.setActive(sereia.hero, heroVisible());
+        revealElements(); spawnParticles();
+        return;
+      }
+      window.__plController = true;                      /* o failsafe do <head> passa o controle para cá */
+      if (window.__plCancelFailsafe) window.__plCancelFailsafe();
+
+      const swimmer = loader.querySelector('.pl-swimmer');
+      const bar = loader.querySelector('.pl-progress i');
+      const statusEl = document.getElementById('pl-status');
+      let plSvg = null;
+      if (srcSvg && swimmer) {
+        plSvg = srcSvg.cloneNode(true);
+        plSvg.setAttribute('class', 'pl-svg');
+        plSvg.querySelectorAll('defs').forEach(d => d.remove());   /* usa os gradientes do hero */
+        swimmer.appendChild(plSvg);
+        sereia.pl = Mermaid.add(plSvg);
       }
 
-      /* progresso atrelado ao carregamento real (load + fontes),
-         com tempo mínimo para a animação respirar e limite de segurança */
-      const root = document.documentElement;
-      root.classList.add('is-loading');
-      const MIN_MS = 2400, MAX_MS = 9000, t0 = performance.now();
-      let pageReady = document.readyState === 'complete';
-      let fontsReady = !document.fonts;
-      addEventListener('load', () => { pageReady = true; }, { once: true });
-      if (document.fonts) document.fonts.ready.then(() => { fontsReady = true; });
-      const isReady = () => (pageReady && fontsReady) || performance.now() - t0 > MAX_MS;
+      /* ---------- marcos reais de carregamento ---------- */
+      const t0 = performance.now();
+      const seen = (() => { try { return sessionStorage.getItem('eds:intro') === '1'; } catch (e) { return false; } })();
+      const MIN_AFTER_BRAND = seen ? 250 : 1550, MAX_MS = 8000;   /* 1,55 s = coreografia da marca */
+      const WEIGHT = { dom: .15, fonts: .35, load: .4, art: .1 };
+      const done = { dom: true, fonts: false, load: document.readyState === 'complete', art: !plSvg };
+      let brandAt = 0, shown = 0, exiting = false, finished = false;
+
+      if (!done.load) addEventListener('load', () => { done.load = true; }, { once: true });
+      (function waitFonts() {
+        let settled = false;
+        const ok = () => {
+          if (settled) return; settled = true;
+          done.fonts = true; brandAt = performance.now();
+          loader.classList.add('fonts-on');              /* a marca só aparece com a fonte certa */
+        };
+        const faces = () => {
+          if (!document.fonts || !document.fonts.load) return ok();
+          Promise.all(['500 1em "Cormorant Garamond"', 'italic 600 1em "Cormorant Garamond"', '400 1em "DM Sans"']
+            .map(f => document.fonts.load(f))).then(ok, ok);
+        };
+        const link = document.getElementById('font-css');
+        if (!link || link.sheet) faces();
+        else { link.addEventListener('load', faces, { once: true }); link.addEventListener('error', ok, { once: true }); }
+        setTimeout(ok, 3000);                            /* fonte lenta ou bloqueada: segue com a de sistema */
+      })();
 
       const iv = setInterval(() => {
-        const elapsed = performance.now() - t0;
-        const cap = isReady() ? 100 : 90;
-        const timeCap = Math.min(100, (elapsed / MIN_MS) * 100);
-        prog = Math.min(cap, timeCap, prog + Math.max(.6, (cap - prog) * .07));
-        fill.style.width = prog + '%';
+        const now = performance.now();
+        let p = 0; for (const k in WEIGHT) if (done[k]) p += WEIGHT[k];
+        const timeout = now - t0 > MAX_MS;
+        if (timeout) p = 1;
+        shown += (p - shown) * .4;
+        if (bar) bar.style.transform = 'scaleX(' + Math.min(1, shown + .002).toFixed(3) + ')';
+        const brandRead = brandAt && (reduce || now - brandAt >= MIN_AFTER_BRAND);
+        if ((p >= 1 && brandRead) || timeout) { clearInterval(iv); if (bar) bar.style.transform = 'scaleX(1)'; exit(); }
+      }, 100);
 
-        const newIdx = Math.floor((prog / 100) * messages.length);
-        if (newIdx !== msgIdx && newIdx < messages.length) {
-          msgIdx = newIdx;
-          msgEl.style.opacity = '0';
-          setTimeout(() => {
-            msgEl.textContent = messages[msgIdx];
-            msgEl.style.opacity = '1';
-          }, 200);
+      /* ---------- partículas: um canvas, sprites pré-renderizados ---------- */
+      const fx = (function () {
+        const cv = loader.querySelector('.pl-fx');
+        if (!cv || reduce || !plSvg || !cv.getContext) return null;
+        const ctx = cv.getContext('2d');
+        if (!ctx) return null;
+        const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 4;
+        let q = (cores <= 4 || mem <= 2) ? .55 : 1;     /* orçamento por capacidade do aparelho */
+        if (innerWidth < 600) q *= .75;
+        const dpr = Math.min(devicePixelRatio || 1, q < .8 ? 1 : 1.5);
+        let W = 0, H = 0;
+        const sprite = (r, stops) => {
+          const c = document.createElement('canvas'); c.width = c.height = r * 2;
+          const g = c.getContext('2d'), gr = g.createRadialGradient(r, r, 0, r, r, r);
+          stops.forEach(s => gr.addColorStop(s[0], s[1])); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2);
+          return c;
+        };
+        const GOLD = sprite(32, [[0, 'rgba(255,250,236,1)'], [.16, 'rgba(246,230,180,.9)'], [.42, 'rgba(237,217,163,.26)'], [1, 'rgba(237,217,163,0)']]);
+        const ROSE = sprite(32, [[0, 'rgba(255,242,247,1)'], [.18, 'rgba(255,206,226,.7)'], [.48, 'rgba(255,170,205,.16)'], [1, 'rgba(255,170,205,0)']]);
+        const BUB = (() => {
+          const r = 32, c = document.createElement('canvas'); c.width = c.height = r * 2;
+          const g = c.getContext('2d'), f = g.createRadialGradient(r * .7, r * .62, 0, r, r, r);
+          f.addColorStop(0, 'rgba(255,255,255,.5)'); f.addColorStop(.6, 'rgba(255,222,236,.08)'); f.addColorStop(1, 'rgba(255,222,236,0)');
+          g.fillStyle = f; g.beginPath(); g.arc(r, r, r - 2, 0, TAU); g.fill();
+          g.strokeStyle = 'rgba(255,246,250,.85)'; g.lineWidth = 2.4; g.beginPath(); g.arc(r, r, r - 3, 0, TAU); g.stroke();
+          g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(r * .66, r * .6, r * .17, r * .1, -.6, 0, TAU); g.fill();
+          return c;
+        })();
+        const motes = [], bubbles = [], trail = [];
+        const mote = any => ({ x: Math.random() * W, y: any ? Math.random() * H : H + 12, s: 4 + Math.random() * 11,
+          vy: -(5 + Math.random() * 15), vx: (Math.random() - .5) * 8, ph: Math.random() * TAU, w: .6 + Math.random() * 1.6,
+          a: .3 + Math.random() * .5, gold: Math.random() < .72 });
+        function resize() {
+          W = innerWidth; H = innerHeight;
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const n = Math.round(44 * q * Math.min(1, Math.max(.45, W * H / (1440 * 900))));
+          motes.length = 0; for (let i = 0; i < n; i++) motes.push(mote(true));
         }
-        if (prog >= 100) {
-          clearInterval(iv);
-          setTimeout(exitPreloader, 320);
+        /* se o quadro médio passar de ~26 ms duas vezes seguidas, reduz a carga */
+        let acc = 0, frames = 0, strikes = 0;
+        function adapt(dt) {
+          acc += dt; frames++;
+          if (frames < 30) return;
+          const avg = acc / frames; acc = frames = 0;
+          if (avg > .026 && ++strikes >= 2 && q > .3) { q *= .6; strikes = 0; motes.length = Math.round(motes.length * .6); }
+          else if (avg <= .026) strikes = 0;
         }
-      }, 110);
+        function draw(dt, t) {
+          adapt(dt);
+          ctx.clearRect(0, 0, W, H);
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < motes.length; i++) {
+            const m = motes[i];
+            m.y += m.vy * dt; m.x += (m.vx + Math.sin(t * .6 + m.ph) * 6) * dt;
+            if (m.y < -20) Object.assign(m, mote(false));
+            const a = m.a * (.5 + .5 * Math.sin(t * m.w + m.ph));
+            if (a < .03) continue;
+            ctx.globalAlpha = a; ctx.drawImage(m.gold ? GOLD : ROSE, m.x - m.s / 2, m.y - m.s / 2, m.s, m.s);
+          }
+          for (let i = trail.length - 1; i >= 0; i--) {
+            const p = trail[i]; p.life += dt;
+            if (p.life > p.max) { trail.splice(i, 1); continue; }
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96;
+            const k = 1 - p.life / p.max, s = p.s * (.35 + .65 * k);
+            ctx.globalAlpha = k * .85; ctx.drawImage(GOLD, p.x - s / 2, p.y - s / 2, s, s);
+          }
+          ctx.globalCompositeOperation = 'source-over';
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            const b = bubbles[i]; b.life += dt;
+            b.vy -= 38 * dt; b.vx *= .985;
+            b.x += (b.vx + Math.sin(b.life * 5 + b.ph) * 12) * dt; b.y += b.vy * dt;
+            if (b.life > b.max || b.y < -24) { bubbles.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.min(1, b.life * 4) * Math.min(1, (b.max - b.life) * 2) * .85;
+            ctx.drawImage(BUB, b.x - b.s / 2, b.y - b.s / 2, b.s, b.s);
+          }
+          ctx.globalAlpha = 1;
+        }
+        resize();
+        return {
+          draw, resize,
+          get q() { return q; },
+          bubble(x, y, vx, vy, s) { if (bubbles.length < 10 + 34 * q) bubbles.push({ x, y, vx, vy, s, ph: Math.random() * TAU, life: 0, max: 2.4 + Math.random() * 1.8 }); },
+          spark(x, y, vx, vy) { if (trail.length < 64 * q) trail.push({ x, y, vx, vy, life: 0, max: .7 + Math.random() * .7, s: 6 + Math.random() * 10 }); },
+          dispose() { motes.length = bubbles.length = trail.length = 0; cv.width = cv.height = 0; }
+        };
+      })();
 
-      function exitPreloader() {
-        root.classList.remove('is-loading');   /* hero começa a animar junto com a cortina */
-        Mermaid.setActive(sereia.hero, true);
-        loader.classList.add('exit');
-        loader.addEventListener('animationend', function done(e) {
-          if (e.animationName !== 'curtainUp') return;
-          loader.removeEventListener('animationend', done);
-          loader.classList.add('hidden');
+      /* ---------- trajetória: laço orgânico com profundidade, curvas e mudanças de ritmo ---------- */
+      let VW = 0, VH = 0, bw = 0, bh = 0, cx = 0, cy = 0, Ax = 0, Ay = 0, LEAN = 58, period = 12;
+      let th = -1.1, X = 0, Y = 0, pX = null, pY = null, vxS = 0, vyS = 0, yaw = 0, lastYaw = 0, spin = 0, sc = 1, fade = 0;
+      let beat = { thrust: 0, sway: 0 }, mode = 'swim', dvx = 0, dvy = 0, tailAcc = 0, nextBreath = 1.6;
+      function measure() {
+        VW = innerWidth; VH = innerHeight;
+        if (swimmer) { bh = swimmer.offsetHeight; bw = swimmer.offsetWidth; }
+        const narrow = VW < 600, short = VH < 520;
+        cx = VW * .5;
+        cy = VH * (short ? .36 : .33);
+        Ax = narrow ? VW * .2 : Math.min(VW * .27, 400);
+        Ay = VH * (short ? .05 : narrow ? .065 : .095);
+        LEAN = narrow ? 50 : 58;
+        period = narrow ? 10 : 12.5;
+        if (fx) fx.resize();
+      }
+      const path = t => [cx + Ax * (Math.sin(t) + .14 * Math.sin(2 * t + .7)) / 1.14,
+                         cy + Ay * (Math.cos(t) + .22 * Math.sin(3 * t + .3)) / 1.22];
+      /* ponto do desenho (viewBox 320×560) → tela, girando em torno do quadril */
+      const toScreen = (lx, ly) => {
+        const k = bw / 320 * sc, dx = (lx - 128) * k, dy = (ly - 222) * k, a = yaw * DEG, c = Math.cos(a), s = Math.sin(a);
+        return [X + dx * c - dy * s, Y + dx * s + dy * c];
+      };
+      let resizeRaf = 0;
+      const onResize = () => { if (!resizeRaf) resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; measure(); }); };
+      addEventListener('resize', onResize, { passive: true });
+      measure();
+      [X, Y] = path(th);
+
+      function frame(t, dt) {
+        if (!swimmer || finished) return;
+        fade = Math.min(1, fade + dt / .9);
+        let z, power;
+        if (mode === 'swim') {
+          /* mais lenta ao descer (deslize), cada batida empurra o corpo para a frente */
+          const slow = 1 - .28 * Math.max(0, -Math.sin(th));
+          th += dt * TAU / period * slow * (1 + .3 * beat.thrust);
+          [X, Y] = path(th);
+          z = (Math.cos(th) + 1) / 2;                    /* 1 = passagem da frente (embaixo), 0 = ao fundo */
+          sc = .8 + .24 * z;
+        } else {                                          /* saída: dispara rumo à superfície */
+          dvy = Math.max(-1900, dvy - 2400 * dt);
+          dvx += (cx - X) * 1.4 * dt; dvx *= 1 - 2.2 * dt;
+          X += dvx * dt; Y += dvy * dt;
+          z = 1; sc = Math.min(1.14, sc + dt * .25);
+        }
+        /* velocidade suavizada → inclinação na direção do nado */
+        if (pX !== null && dt > 0) {
+          const k = Math.min(1, dt * 6);
+          vxS += ((X - pX) / dt - vxS) * k; vyS += ((Y - pY) / dt - vyS) * k;
+        }
+        pX = X; pY = Y;
+        const vmax = Math.max(1, Ax * TAU / period);
+        let target;
+        if (mode === 'swim') {
+          const v = Math.max(-1, Math.min(1, vxS / vmax));
+          target = Math.tanh(2 * v) / Math.tanh(2) * LEAN;
+          power = .25 + .75 * Math.abs(v);
+        } else {
+          target = Math.max(-60, Math.min(60, Math.atan2(dvx, -dvy) / DEG));
+          power = 1;
+        }
+        const ny = yaw + (target - yaw) * Math.min(1, dt * 5);
+        spin += ((ny - lastYaw) / Math.max(dt, .008) - spin) * Math.min(1, dt * 4);
+        lastYaw = yaw = ny;
+        const rot = yaw + 3.8 * beat.sway, heave = bh * .02 * beat.sway * sc, a = yaw * DEG;
+        swimmer.style.transform = 'translate3d(' + (X - bw * .4 + heave * Math.cos(a)).toFixed(1) + 'px,' + (Y - bh * .3964 + heave * Math.sin(a)).toFixed(1) +
+                                  'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        swimmer.style.opacity = (fade * (.74 + .26 * z)).toFixed(3);
+        if (!sereia.hero || !sereia.hero.active) beat = Mermaid.swim(yaw / 60, power, spin);
+
+        if (!fx) return;
+        /* rastro dourado na nadadeira, bolhas de turbulência e "respiração" */
+        const tip = toScreen(214, 506);
+        tailAcc += dt * (mode === 'dash' ? 90 : 10 + 26 * power) * fx.q;
+        while (tailAcc > 1) {
+          tailAcc -= 1;
+          fx.spark(tip[0] + (Math.random() - .5) * 14 * sc, tip[1] + (Math.random() - .5) * 14 * sc,
+                   -vxS * .08 + (Math.random() - .5) * 30, -vyS * .08 + (Math.random() - .5) * 30);
+          if (Math.random() < (mode === 'dash' ? .35 : .12)) fx.bubble(tip[0], tip[1], -vxS * .05, -20 - Math.random() * 30, 3 + Math.random() * 6 * sc);
+        }
+        if (t > nextBreath && mode === 'swim') {
+          nextBreath = t + 2.6 + Math.random() * 1.8;
+          const m = toScreen(130, 92);
+          for (let i = 0, n = 3 + (Math.random() * 3 | 0); i < n; i++) fx.bubble(m[0] + (Math.random() - .5) * 6, m[1] - i * 7, vxS * .15, -28 - i * 8, 3 + Math.random() * 5);
+        }
+        fx.draw(dt, t);
+      }
+      const unsub = (plSvg && !reduce) ? Mermaid.onFrame(frame) : () => {};
+      if (plSvg) requestAnimationFrame(() => { done.art = true; });
+      if (reduce && swimmer) {                           /* movimento reduzido: sereia parada, centralizada */
+        swimmer.style.transform = 'translate3d(' + (cx - bw * .4).toFixed(1) + 'px,' + (cy - bh * .3964).toFixed(1) + 'px,0)';
+        swimmer.style.opacity = '1';
+      }
+
+      /* ---------- saída: a sereia dispara, a água desce e o hero aparece ---------- */
+      function exit() {
+        if (exiting) return; exiting = true;
+        try { sessionStorage.setItem('eds:intro', '1'); } catch (e) {}
+        if (statusEl) statusEl.textContent = 'Pronto. Bem-vinda ao Encanto da Sereia.';
+        loader.classList.add('leaving');
+        if (!reduce && fx) {
+          mode = 'dash'; dvx = vxS * .6; dvy = Math.min(vyS, 0) - 260;
+          for (let i = 0; i < 16; i++) { const p = toScreen(110 + Math.random() * 110, 200 + Math.random() * 300);
+            fx.bubble(p[0], p[1], (Math.random() - .5) * 120, -60 - Math.random() * 120, 4 + Math.random() * 10); }
+        } else if (!reduce) { mode = 'dash'; dvx = 0; dvy = -260; }
+        const curtain = reduce ? 0 : 320;
+        setTimeout(() => {
+          root.classList.remove('is-loading');           /* o hero "acorda" junto com a onda */
+          loader.classList.add('exit');
           revealElements();
           spawnParticles();
-          setTimeout(() => { loader.remove(); Mermaid.remove(sereia.pl); Mermaid.remove(sereia.shadow); }, 1000);   /* libera as animações do loading */
+        }, curtain);
+        setTimeout(() => Mermaid.setActive(sereia.hero, heroVisible()), curtain + 380);
+        loader.addEventListener('animationend', e => {
+          if (e.target === loader && (e.animationName === 'plEmerge' || e.animationName === 'plFailsafe')) finish();
         });
+        setTimeout(finish, curtain + 1700);              /* garante a limpeza mesmo sem animationend */
+      }
+      function finish() {
+        if (finished) return; finished = true;
+        loader.classList.add('hidden');
+        unsub();
+        removeEventListener('resize', onResize);
+        if (fx) fx.dispose();
+        Mermaid.remove(sereia.pl); sereia.pl = null;
+        Mermaid.setActive(sereia.hero, heroVisible());
+        loader.remove();
       }
     })();
 
@@ -2777,7 +3104,8 @@
       const container = document.getElementById('hero-particles');
       if (!container) return;
       const colors = ['#c9a96e','#e8d5a3','#e8b4b8','#ffffff'];
-      for (let i = 0; i < 38; i++) {
+      const total = document.documentElement.classList.contains('lite') ? 16 : 38;   /* modo lite: metade */
+      for (let i = 0; i < total; i++) {
         const p = document.createElement('div');
         p.className = 'hp';
         const size = Math.random() * 3 + 1.5;
@@ -2802,14 +3130,31 @@
 
     /* ===== MODAL ===== */
     const overlay = document.getElementById('modal-overlay');
+    const modalBox = overlay.querySelector('.modal');
+    let lastFocus = null;                              /* devolve o foco a quem abriu */
     function openModal() {
+      if (!overlay.classList.contains('open')) lastFocus = document.activeElement;
       overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      setTimeout(() => modalBox.focus({ preventScroll: true }), 60);
     }
     function closeModal() {
       overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      if (lastFocus && document.contains(lastFocus) && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     }
+    document.addEventListener('keydown', e => {      /* Esc fecha; Tab circula só dentro do diálogo */
+      if (!overlay.classList.contains('open')) return;
+      if (e.key === 'Escape') { closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...modalBox.querySelectorAll('button, input, select, textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === modalBox)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     document.querySelectorAll('.open-modal, #nav-schedule, #hero-schedule').forEach(el => {
       el.addEventListener('click', e => { e.preventDefault(); openModal(); });
     });
@@ -2895,39 +3240,13 @@
       const lerp  = (a, b, t) => a + (b - a) * t;
       const settled = (a, b) => Math.abs(a - b) < 0.001;
 
-      /* 1. Sereia (preloader): plano de sombra em profundidade + inclinação pelo cursor */
-      (function mermaid() {
-        const loader = document.getElementById('preloader');
-        const stage = loader && loader.querySelector('.pl-mermaid-stage');
-        const front = stage && stage.querySelector('.pl-mermaid-swim');
-        if (!front) return;
-        const back = front.cloneNode(true);
-        back.classList.replace('pl-mermaid-swim', 'pl-mermaid-shadow');
-        back.querySelectorAll('defs').forEach(d => d.remove());
-        back.setAttribute('aria-hidden', 'true');
-        stage.insertBefore(back, front);
-        sereia.shadow = Mermaid.add(back);
-
-        let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-        const tick = () => {
-          cx = lerp(cx, tx, .08); cy = lerp(cy, ty, .08);
-          stage.style.transform = `rotateX(${(-cy * 9).toFixed(2)}deg) rotateY(${(cx * 14).toFixed(2)}deg)`;
-          raf = (settled(cx, tx) && settled(cy, ty)) ? 0 : requestAnimationFrame(tick);
-        };
-        loader.addEventListener('pointermove', e => {
-          tx = clamp((e.clientX / innerWidth - .5) * 2, -1, 1);
-          ty = clamp((e.clientY / innerHeight - .5) * 2, -1, 1);
-          if (!raf) raf = requestAnimationFrame(tick);
-        }, { passive: true });
-      })();
-
       /* 2. Hero: parallax por camadas (cursor + rolagem), pausa fora da viewport */
       (function hero() {
         const hero = document.getElementById('hero');
         if (!hero) return;
         const mm = hero.querySelector('.hero-mermaid-par');
         const bubbleBox = document.getElementById('hero-particles');
-        const bubbles = innerWidth < 600 ? 7 : 12;
+        const bubbles = Math.round((innerWidth < 600 ? 7 : 12) * (document.documentElement.classList.contains('lite') ? .5 : 1));
         for (let i = 0; i < bubbles; i++) {
           const b = document.createElement('span');
           const s = 6 + Math.random() * 14;
@@ -3149,7 +3468,7 @@
       (function sparkle() {
         const box = document.getElementById('hero-particles'), brand = document.querySelector('.brand-wrap');
         if (!box) return;
-        const small = innerWidth < 600, rnd = (a, b) => a + Math.random() * (b - a);
+        const small = innerWidth < 600 || document.documentElement.classList.contains('lite'), rnd = (a, b) => a + Math.random() * (b - a);
         for (let i = 0; i < (small ? 5 : 9); i++) {
           const k = document.createElement('span'), sz = rnd(14, small ? 34 : 54);
           k.className = 'hk';
@@ -3208,6 +3527,124 @@
         }, { passive: true });
         b.addEventListener('pointerleave', () => { b.style.removeProperty('--bx'); b.style.removeProperty('--by'); });
       });
+    })();
+
+    /* ===== CAMADA PREMIUM: menu, seção ativa, serviços → agendamento, estrelas, formulário, FAQ =====
+       Aprimoramento progressivo: sem JS o conteúdo continua acessível; aqui só se acrescentam
+       comportamento, semântica (ARIA) e microinterações. Nenhuma regra de negócio muda. */
+    (function Premium() {
+      'use strict';
+      const root = document.documentElement;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const focusables = el => [...el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed');
+
+      /* 1. menu mobile: abre/fecha, foco preso, Esc, fecha ao navegar */
+      const toggle = document.getElementById('nav-toggle'), panel = document.getElementById('menu-panel');
+      if (toggle && panel) {
+        const setOpen = open => {
+          root.classList.toggle('menu-open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+          panel.setAttribute('aria-hidden', String(!open));
+          if (open) { panel.removeAttribute('inert'); setTimeout(() => { const a = panel.querySelector('a'); if (a) a.focus({ preventScroll: true }); }, reduce ? 0 : 320); }
+          else { panel.setAttribute('inert', ''); }
+        };
+        panel.setAttribute('inert', '');
+        toggle.addEventListener('click', () => setOpen(!root.classList.contains('menu-open')));
+        panel.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+        document.addEventListener('keydown', e => {
+          if (!root.classList.contains('menu-open')) return;
+          if (e.key === 'Escape') { setOpen(false); toggle.focus(); return; }
+          if (e.key === 'Tab') {                     /* ciclo de foco: links do menu + botão de fechar */
+            const list = [...focusables(panel), toggle], i = list.indexOf(document.activeElement);
+            const next = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : (i === list.length - 1 ? 0 : i + 1);
+            e.preventDefault(); list[next].focus();
+          }
+        });
+        addEventListener('resize', () => { if (innerWidth > 960 && root.classList.contains('menu-open')) setOpen(false); }, { passive: true });
+      }
+
+      /* 2. seção ativa no menu (desktop e mobile) */
+      const links = [...document.querySelectorAll('.nav-links a, .menu-inner a')];
+      const ids = [...new Set(links.map(a => a.getAttribute('href').slice(1)))];
+      const spy = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        links.forEach(a => {
+          const on = a.getAttribute('href') === '#' + e.target.id;
+          a.classList.toggle('is-active', on);
+          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      }), { rootMargin: '-45% 0px -50% 0px' });
+      ids.forEach(id => { const s = document.getElementById(id); if (s) spy.observe(s); });
+
+      /* 3. cards de serviço: abrem o agendamento com o serviço já marcado */
+      const SVC = { 'Bronze 1 hora': 's1', 'Bronze 1h30': 's2', 'Bronze 2 horas': 's3', 'Camuflagem de Estrias': 's4', 'Banho de Lua': 's5',
+                    'Intensificador': 's6', 'Adesivo Solar': 's7', 'Máquina Deitada': 's8', 'Combo Neon': 's9', 'Combo de 3 Bronzes de 2h': 's10' };
+      document.querySelectorAll('.service-card').forEach(card => {
+        const h = card.querySelector('h3'), id = h && SVC[h.textContent.trim()], cb = id && document.getElementById(id);
+        if (!cb) return;
+        card.setAttribute('role', 'button'); card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'Agendar ' + h.textContent.trim());
+        const hint = document.createElement('span');
+        hint.className = 'svc-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'Agendar ✦';
+        card.appendChild(hint);
+        const pick = () => {
+          if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+          card.classList.remove('picked'); void card.offsetWidth; card.classList.add('picked');
+          openModal();
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      });
+
+      /* 4. estrelas que acendem em sequência quando o depoimento entra */
+      document.querySelectorAll('.review-stars').forEach(s => {
+        const n = (s.textContent.match(/★/g) || []).length;
+        if (!n) return;
+        s.setAttribute('aria-label', n + ' de 5 estrelas'); s.setAttribute('role', 'img');
+        s.innerHTML = Array.from({ length: n }, (_, i) => '<span class="st" style="--i:' + i + '" aria-hidden="true">★</span>').join('');
+      });
+
+      /* 5. formulário: contador de serviços, validação com retorno visual */
+      const form = document.getElementById('schedule-form');
+      const box = document.getElementById('services-check');
+      if (form && box) {
+        const count = document.createElement('p');
+        count.className = 'svc-count'; count.setAttribute('aria-live', 'polite');
+        box.insertAdjacentElement('afterend', count);
+        const update = () => {
+          const n = box.querySelectorAll('input:checked').length;
+          count.textContent = n ? n + (n > 1 ? ' serviços selecionados' : ' serviço selecionado') : '';
+          count.classList.toggle('on', n > 0);
+        };
+        box.addEventListener('change', update);
+        form.addEventListener('reset', () => setTimeout(update, 0));
+        form.addEventListener('invalid', e => {
+          const row = e.target.closest('.form-row');
+          if (!row) return;
+          row.classList.remove('is-invalid'); void row.offsetWidth; row.classList.add('is-invalid');
+        }, true);
+        form.addEventListener('input', e => { const row = e.target.closest('.form-row'); if (row) row.classList.remove('is-invalid'); });
+        form.addEventListener('change', e => { const row = e.target.closest('.form-row'); if (row) row.classList.remove('is-invalid'); });
+      }
+
+      /* 6. FAQ acessível por teclado (botões com estado aberto/fechado) */
+      document.querySelectorAll('.faq-item').forEach((item, i) => {
+        const q = item.querySelector('.faq-q'), a = item.querySelector('.faq-a');
+        if (!q || !a) return;
+        a.id = a.id || 'faq-a-' + i;
+        q.setAttribute('role', 'button'); q.setAttribute('tabindex', '0');
+        q.setAttribute('aria-controls', a.id); q.setAttribute('aria-expanded', 'false');
+        q.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q.click(); } });
+        q.addEventListener('click', () => document.querySelectorAll('.faq-item').forEach(it => {
+          const b = it.querySelector('.faq-q'); if (b) b.setAttribute('aria-expanded', String(it.classList.contains('open')));
+        }));
+      });
+
+      /* 7. animações contínuas das seções só rodam quando estão na tela */
+      const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-live', e.isIntersecting)));
+      document.querySelectorAll('.local-section, .cta-final').forEach(el => live.observe(el));
     })();
   </script>
 </body>
