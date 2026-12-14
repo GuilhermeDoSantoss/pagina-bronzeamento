@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 /* Quality gate do Studio Encanto da Sereia — testes reais no Chromium (Playwright).
+ * A 1ª visita tem uma apresentação artística intencional de ~10 s; os demais testes rodam como
+ * visita repetida (sessão marcada), que é a experiência de quem já viu a apresentação.
  *
  * Uso:   node tests/quality-gate.cjs            (relatório no terminal)
  *        node tests/quality-gate.cjs --json     (relatório em JSON)
@@ -33,19 +35,52 @@ function serve() {
 }
 
 /* contexto padrão: bloqueia wa.me/Maps e intercepta window.open (nada é enviado) */
-async function newPage(browser, opts = {}, { cores = 8 } = {}) {
+/* intro: true  → 1ª visita da sessão (apresentação cinematográfica de ~10 s)
+   intro: false → visita repetida (sessão já marcada): versão curta, para testar o restante do site */
+async function newPage(browser, opts = {}, { cores = 8, intro = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
   await ctx.route(/wa\.me|api\.whatsapp|google\.com\/maps/, r => r.abort());
-  await ctx.addInitScript(c => {
+  await ctx.addInitScript(([c, intro]) => {
     try { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => c }); } catch (e) {}
     window.__opened = []; window.open = (u, t) => { window.__opened.push(String(u)); return null; };
-  }, cores);
+    if (!intro) try { sessionStorage.setItem('eds:intro', '1'); } catch (e) {}
+    /* linha do tempo do preloader: instante de cada classe e da remoção */
+    window.__pl = {};
+    const watch = () => {
+      const l = document.getElementById('preloader'); if (!l) return;
+      const mark = () => { for (const c of ['fonts-on', 'leaving', 'exit']) if (l.classList.contains(c) && !window.__pl[c]) window.__pl[c] = performance.now(); };
+      new MutationObserver(mark).observe(l, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(() => { if (!document.getElementById('preloader') && !window.__pl.removed) window.__pl.removed = performance.now(); })
+        .observe(document.body, { childList: true });
+    };
+    document.addEventListener('DOMContentLoaded', watch);
+  }, [cores, intro]);
   const page = await ctx.newPage();
   page.__errors = []; page.__bad = [];
   page.on('pageerror', e => page.__errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') page.__errors.push('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 400) page.__bad.push(r.status() + ' ' + r.url()); });
   return { ctx, page };
+}
+/* amostra a apresentação até a saída: quadros em que algum traço da sereia cruza o título */
+async function overlapUntilExit(page, limit = 14000) {
+  let hit = 0, tot = 0; const t0 = Date.now();
+  while (Date.now() - t0 < limit) {
+    const r = await page.evaluate(() => {
+      const l = document.getElementById('preloader'); if (!l || l.classList.contains('leaving')) return 'end';
+      if (!l.classList.contains('fonts-on')) return null;
+      const svg = l.querySelector('.pl-svg'); if (!svg) return null;
+      const parts = ['.pl-studio', '.pl-encanto', '.pl-da', '.pl-sereia'].map(s => l.querySelector(s)).filter(Boolean).map(e => e.getBoundingClientRect());
+      for (const el of svg.querySelectorAll('.hm-rig path, .hm-rig circle')) {
+        const q = el.getBoundingClientRect(); if (!q.width) continue;
+        for (const p of parts) if (Math.min(q.right, p.right) - Math.max(q.left, p.left) > 4 && Math.min(q.bottom, p.bottom) - Math.max(q.top, p.top) > 4) return 1;
+      }
+      return 0;
+    }).catch(() => 'end');
+    if (r === 'end') break; if (r !== null) { tot++; hit += r; }
+    await new Promise(res => setTimeout(res, 250));
+  }
+  return { hit, tot };
 }
 const gone = (page, ms = 20000) => page.waitForFunction(() => !document.getElementById('preloader'), null, { timeout: ms }).then(() => true).catch(() => false);
 async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nada por cima
@@ -68,9 +103,9 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
   const URL = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
 
-  /* 1. carregamento, preloader e transição */
+  /* 1. carregamento, preloader e transição — 1ª visita (apresentação cinematográfica) */
   {
-    const { ctx, page } = await newPage(browser);
+    const { ctx, page } = await newPage(browser, {}, { intro: true });
     const t0 = Date.now();
     await page.goto(URL, { waitUntil: 'commit' });
     await page.waitForSelector('#preloader .pl-svg', { timeout: 5000 }).catch(() => {});
@@ -81,10 +116,25 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     const pix = await page.evaluate(() => { const c = document.querySelector('.pl-fx'); if (!c || !c.width) return 0;
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n++; return n; });
     check('Preloader', 'canvas de partículas desenhando', pix > 0, pix + ' pixels visíveis (amostra)');
-    await page.waitForSelector('#preloader.fonts-on', { timeout: 5000 }).catch(() => {});
+    check('Apresentação', 'versão cinematográfica ativa na 1ª visita (html.pl-cine)', await page.evaluate(() => document.documentElement.classList.contains('pl-cine')));
+    await page.waitForSelector('#preloader.fonts-on', { timeout: 6000 }).catch(() => {});
     check('Preloader', 'marca revelada após a fonte carregar (classe fonts-on)', await page.$('#preloader.fonts-on') !== null);
     const tile = await page.evaluate(() => [...document.querySelectorAll('.pl-progress i')].map(e => e.style.transform)[0]);
     check('Preloader', 'progresso real sendo atualizado', /scaleX\(0\.\d+|scaleX\(1/.test(tile || ''), tile);
+    // sereia nadando durante toda a apresentação (amostras a cada ~1,4 s) e progresso crescente
+    const samples = [];
+    for (const at of [3000, 4400, 5800, 7200]) {
+      await page.waitForFunction(ms => performance.now() >= ms, at, { timeout: 15000, polling: 50 }).catch(() => {});
+      samples.push(await page.evaluate(() => { const s = document.querySelector('.pl-swimmer'), r = s && s.getBoundingClientRect();
+        return s ? { tr: s.style.transform, op: +s.style.opacity, inView: r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight,
+          bar: +((document.querySelector('.pl-progress i').style.transform.match(/scaleX\(([\d.]+)/) || [])[1] || 0),
+          sereia: (document.querySelector('.pl-sereia').getAnimations().find(a => a.animationName === 'plWrite') || {}).playState,
+          msg: +getComputedStyle(document.querySelector('.pl-msg')).opacity } : null; }));
+    }
+    const moving = samples.every((s, i) => s && (i === 0 || s.tr !== samples[i - 1].tr)) && samples.every(s => s && s.op > .5 && s.inView);
+    check('Apresentação', 'sereia visível e nadando dos 3 s aos 7,2 s', moving, samples.map(s => s && s.op.toFixed(2)).join(' · '));
+    check('Apresentação', 'progresso acompanha a apresentação (sempre crescente)', samples.every((s, i) => !i || s.bar >= samples[i - 1].bar) && samples[0].bar < samples[3].bar, samples.map(s => s.bar).join(' → '));
+    check('Apresentação', 'nome completo e mensagem visíveis aos 5,8 s', samples[2].sereia === 'finished' && samples[2].msg > .5, 'escrita: ' + samples[2].sereia + ', mensagem: ' + samples[2].msg.toFixed(2));
     await page.waitForSelector('#preloader.exit', { timeout: 10000 }).catch(() => {});
     // sem "flash" branco durante a saída: nenhum quadro majoritariamente branco puro
     let whiteMax = 0;
@@ -99,10 +149,32 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     }
     check('Transição', 'sem flash branco durante a saída', whiteMax < .2, 'máx. ' + (whiteMax * 100).toFixed(1) + '% de pixels brancos puros num quadro');
     const removed = await gone(page);
-    const usable = await usableAfter(page, t0);
+    const usable = await usableAfter(page, Date.now(), 1500);   /* CTA clicável logo após o fim (sem espera adicional) */
     check('Transição', 'preloader removido do DOM ao final', removed);
     check('Transição', 'rolagem liberada e hero ativo', await page.evaluate(() => !document.documentElement.classList.contains('is-loading') && getComputedStyle(document.documentElement).overflow !== 'hidden'));
-    check('Transição', 'CTA do hero clicável em menos de 6 s (desktop, rede local)', usable !== null && usable < 6000, usable + ' ms');
+    const tl = await page.evaluate(() => window.__pl);
+    const sec = v => v ? (v / 1000).toFixed(2) + ' s' : '—';
+    check('Apresentação', 'marca começa por volta dos 2 s', tl['fonts-on'] >= 1800 && tl['fonts-on'] <= 3500, sec(tl['fonts-on']));
+    check('Apresentação', 'subida da sereia (saída) começa entre 7,5 e 8,6 s', tl.leaving >= 7500 && tl.leaving <= 8600, sec(tl.leaving));
+    check('Apresentação', 'apresentação encerrada (preloader removido) entre 9,3 e 11 s', tl.removed >= 9300 && tl.removed <= 11000, sec(tl.removed));
+    check('Transição', 'CTA do hero clicável imediatamente ao fim da apresentação (≤ ~10,5 s)', usable !== null && usable <= 300 && tl.removed <= 10500, 'fim em ' + sec(tl.removed) + ' · CTA +' + usable + ' ms');
+    // depois da apresentação: nenhum atraso artificial nas interações
+    const instant = await page.evaluate(() => {
+      const r = {}; let t = performance.now();
+      document.getElementById('hero-schedule').click(); r.modal = document.getElementById('modal-overlay').classList.contains('open') ? performance.now() - t : -1;
+      document.getElementById('modal-close').click();
+      t = performance.now(); document.querySelector('.faq-q').click(); r.faq = document.querySelector('.faq-item').classList.contains('open') ? performance.now() - t : -1;
+      document.querySelector('.faq-q').click();
+      return r; });
+    check('Sem atrasos', 'agendamento e FAQ respondem no mesmo quadro do clique (< 50 ms)', instant.modal >= 0 && instant.modal < 50 && instant.faq >= 0 && instant.faq < 50, `modal ${instant.modal.toFixed(1)} ms · FAQ ${instant.faq.toFixed(1)} ms`);
+    // visita repetida na mesma sessão: recarregar mostra a versão curta
+    const tr = Date.now(); await page.reload({ waitUntil: 'commit' });
+    const short = await gone(page, 8000); const reloadMs = Date.now() - tr;
+    check('Sessão', 'recarregar na mesma sessão: versão curta, sem repetir os 10 s', short && reloadMs < 4500 && !(await page.evaluate(() => document.documentElement.classList.contains('pl-cine'))), reloadMs + ' ms');
+    const tab = await ctx.newPage(); const tt = Date.now(); await tab.goto(URL, { waitUntil: 'commit' });
+    const tabShort = await gone(tab, 8000);
+    check('Sessão', 'voltar ao site em outra aba (até 30 min): versão curta', tabShort && Date.now() - tt < 4500 && !(await tab.evaluate(() => document.documentElement.classList.contains('pl-cine'))), (Date.now() - tt) + ' ms');
+    await tab.close();
     // sereia do hero viva: rig, cauda e percurso mudam com o tempo
     const s1 = await page.evaluate(() => [document.querySelector('.hm-svg .hm-rig').getAttribute('transform'), document.querySelector('.hm-svg [data-k="t9"]').getAttribute('transform'), document.querySelector('.hero-mermaid-swim').style.transform]);
     await page.waitForTimeout(500);
@@ -134,10 +206,10 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
   /* 2b. marca oficial, SEO e acessibilidade do nome */
   {
     const BRAND = 'Studio Encanto da Sereia';
-    const { ctx, page } = await newPage(browser);
+    const { ctx, page } = await newPage(browser, {}, { intro: true });   /* 1ª visita: a marca fica em cena */
     await page.goto(URL, { waitUntil: 'commit' });
     await page.waitForSelector('#preloader.fonts-on', { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(1300);
+    await page.waitForTimeout(2600);
     const pl = await page.evaluate(() => { const e = document.querySelector('.pl-studio-t'); if (!e) return null;
       const r = e.getBoundingClientRect(); return { text: e.textContent, op: +getComputedStyle(e).opacity, upper: getComputedStyle(e).textTransform, onScreen: r.top >= 0 && r.bottom <= innerHeight && r.width > 0 }; });
     check('Marca', 'preloader exibe STUDIO acima de ENCANTO / da / Sereia', !!pl && pl.text === 'Studio' && pl.upper === 'uppercase' && pl.op > .9 && pl.onScreen, JSON.stringify(pl));
@@ -185,16 +257,18 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
   for (const [name, opts] of [['360×740', { viewport: { width: 360, height: 740 } }], ['iPhone 13', devices['iPhone 13']], ['iPad (768×1024)', { viewport: { width: 768, height: 1024 } }],
                               ['1024×768', { viewport: { width: 1024, height: 768 } }], ['1440×900', { viewport: { width: 1440, height: 900 } }], ['1920×1080', { viewport: { width: 1920, height: 1080 } }],
                               ['celular deitado 844×390', { viewport: { width: 844, height: 390 } }]]) {
-    const { ctx, page } = await newPage(browser, opts);
+    const { ctx, page } = await newPage(browser, opts, { intro: true });
     const t0 = Date.now();
     await page.goto(URL, { waitUntil: 'commit' });
     await page.waitForTimeout(900);
     const fit = await page.evaluate(() => { const b = document.querySelector('.pl-brand'); if (!b) return true; const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+    const ov = await overlapUntilExit(page);
+    check('Apresentação', name + ': sereia nunca cobre o nome da marca', ov.tot > 10 && ov.hit === 0, ov.hit + '/' + ov.tot + ' quadros');
     const ok = await gone(page);
     const usable = await usableAfter(page, t0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check('Responsivo', name + ': marca do preloader cabe na tela', fit);
-    check('Responsivo', name + ': preloader sai e CTA fica clicável', ok && usable !== null, usable + ' ms');
+    check('Responsivo', name + ': apresentação completa e CTA clicável até ~11 s', ok && usable !== null && usable <= 11500, usable + ' ms');
     check('Responsivo', name + ': sem rolagem horizontal', overflow <= 0, overflow + ' px');
     await ctx.close();
   }
@@ -209,6 +283,7 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
       const active = await page.$eval(`.nav-links a[href="#${id}"]`, a => a.classList.contains('is-active'));
       check('Navegação', `link "#${id}" rola até a seção e fica ativo`, Math.abs(top) < 140 && active, 'topo ' + top + ' px');
     }
+    check('Sem atrasos', 'navegar entre seções não reexibe a tela de carregamento', await page.evaluate(() => !document.getElementById('preloader')));
     // FAQ por teclado
     const q = page.locator('.faq-q').first(); await q.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
     check('Acessibilidade', 'FAQ abre com Enter e informa aria-expanded', await q.getAttribute('aria-expanded') === 'true');
@@ -217,6 +292,10 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     await ctx.close();
     const m = await newPage(browser, devices['iPhone 13']);
     await m.page.goto(URL); await gone(m.page);
+    const menuMs = await m.page.evaluate(() => { const t = performance.now(); document.getElementById('nav-toggle').click();
+      const ok = document.documentElement.classList.contains('menu-open'); document.getElementById('nav-toggle').click(); return ok ? performance.now() - t : -1; });
+    check('Sem atrasos', 'menu mobile responde no mesmo quadro do toque (< 50 ms)', menuMs >= 0 && menuMs < 50, menuMs.toFixed(1) + ' ms');
+    await m.page.waitForTimeout(900);
     await m.page.click('#nav-toggle'); await m.page.waitForTimeout(900);
     check('Navegação', 'menu mobile abre (aria-expanded=true) e foca o 1º link', await m.page.getAttribute('#nav-toggle', 'aria-expanded') === 'true' && await m.page.evaluate(() => document.activeElement.getAttribute('href')) === '#sobre');
     for (let i = 0; i < 7; i++) await m.page.keyboard.press('Tab');
@@ -264,7 +343,7 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
 
   /* 6. conexão lenta, falhas de recursos e JS */
   const scenario = async (name, setup, opts = {}, limit) => {
-    const { ctx, page } = await newPage(browser, opts.ctx || {});
+    const { ctx, page } = await newPage(browser, opts.ctx || {}, { intro: true });
     if (setup) await setup(ctx, page);
     const t0 = Date.now();
     await page.goto(URL, { waitUntil: 'commit' }).catch(() => {});
@@ -280,26 +359,56 @@ async function usableAfter(page, t0, limit = 20000) {     // CTA do hero sem nad
     const c = await ctx.newCDPSession(page);
     await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 9e4 });
     await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  }, {}, 12000);
-  await scenario('Google Fonts bloqueado', ctx => ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()), {}, 6000);
-  await scenario('Google Fonts sem resposta', ctx => ctx.route(/fonts\.(googleapis|gstatic)\.com/, () => {}), {}, 11000);
+  }, {}, 14000);
+  await scenario('Google Fonts bloqueado', ctx => ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()), {}, 12000);
+  await scenario('Google Fonts sem resposta (teto de segurança 11 s)', ctx => ctx.route(/fonts\.(googleapis|gstatic)\.com/, () => {}), {}, 15000);
   await scenario('erro no script principal', ctx => ctx.route(u => u.pathname === '/', async r => {
     const res = await r.fetch(); const body = (await res.text()).replace("const WA_NUMBER = '5521996093885';", "throw new Error('falha simulada');");
     r.fulfill({ response: res, body });
   }), {}, 3000);
   await scenario('JavaScript desativado', null, { ctx: { javaScriptEnabled: false } }, 2000);
 
+  /* 6b. aparelho modesto (modo lite) na 1ª visita */
+  {
+    const { ctx, page } = await newPage(browser, devices['Pixel 7'], { cores: 4, intro: true });
+    const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.goto(URL, { waitUntil: 'commit' });
+    await page.waitForTimeout(3000);
+    const a = await page.evaluate(() => document.querySelector('.pl-swimmer').style.transform);
+    await page.waitForTimeout(600);
+    const b = await page.evaluate(() => document.querySelector('.pl-swimmer') && document.querySelector('.pl-swimmer').style.transform);
+    await gone(page, 20000);
+    const tl = await page.evaluate(() => ({ lite: document.documentElement.classList.contains('lite'), removed: window.__pl.removed }));
+    check('Aparelho modesto', 'modo lite ativo, sereia nadando e apresentação de ~10 s (CPU 4×)', tl.lite && a !== b && tl.removed >= 9300 && tl.removed <= 12500, 'removido em ' + (tl.removed / 1000).toFixed(2) + ' s');
+    check('Aparelho modesto', 'sem erros', page.__errors.length === 0, page.__errors.join(' | '));
+    await ctx.close();
+  }
+
+  /* 6c. "Pular apresentação" (botão e Esc) */
+  for (const how of ['botão', 'Esc']) {
+    const { ctx, page } = await newPage(browser, {}, { intro: true });
+    await page.goto(URL, { waitUntil: 'commit' });
+    await page.waitForFunction(() => { const b = document.querySelector('.pl-skip'); return b && +getComputedStyle(b).opacity > .9; }, null, { timeout: 8000, polling: 100 });
+    const t = Date.now();
+    if (how === 'botão') await page.click('.pl-skip'); else await page.keyboard.press('Escape');
+    const ok = await gone(page, 6000);
+    check('Apresentação', `"Pular apresentação" (${how}) encerra em menos de 2,5 s`, ok && Date.now() - t < 2500, (Date.now() - t) + ' ms');
+    await ctx.close();
+  }
+
   /* 7. prefers-reduced-motion */
   {
-    const { ctx, page } = await newPage(browser, { reducedMotion: 'reduce' });
+    const { ctx, page } = await newPage(browser, { reducedMotion: 'reduce' }, { intro: true });
+    const tR = Date.now();
     await page.goto(URL, { waitUntil: 'commit' });
+    check('Movimento reduzido', '1ª visita sem a apresentação longa (pl-cine ausente)', !(await page.evaluate(() => document.documentElement.classList.contains('pl-cine'))));
     await page.waitForSelector('.pl-swimmer', { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(150);
     const a = await page.evaluate(() => { const s = document.querySelector('.pl-swimmer'); return s ? s.style.transform : null; });
     await page.waitForTimeout(250);
     const b = await page.evaluate(() => { const s = document.querySelector('.pl-swimmer'); return s ? s.style.transform : null; });
     check('Movimento reduzido', 'sereia do preloader parada', a === b);
-    check('Movimento reduzido', 'preloader sai', await gone(page, 8000));
+    check('Movimento reduzido', 'preloader sai rapidamente (< 4,5 s)', await gone(page, 8000) && Date.now() - tR < 4500, (Date.now() - tR) + ' ms');
     const t1 = await page.evaluate(() => document.querySelector('.hero-mermaid-swim').style.transform);
     await page.waitForTimeout(600);
     const t2 = await page.evaluate(() => document.querySelector('.hero-mermaid-swim').style.transform);
